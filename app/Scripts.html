@@ -1,0 +1,65 @@
+<script>
+  (function () {
+    'use strict';
+
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function byId(id) { return document.getElementById(id); }
+
+    /** Animate a number from 0 to its real target. No invented values. */
+    function roll(el) {
+      var target = parseInt(el.getAttribute('data-roll'), 10);
+      if (!isFinite(target) || target < 0) { return; }
+      if (reduceMotion) { el.textContent = String(target); return; }
+      var duration = 700;
+      var start = null;
+      function step(ts) {
+        if (start === null) { start = ts; }
+        var t = Math.min((ts - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(eased * target));
+        if (t < 1) { window.requestAnimationFrame(step); }
+      }
+      window.requestAnimationFrame(step);
+    }
+
+    function setStatus(state, text) {
+      var box = byId('statusText').parentNode;
+      box.setAttribute('data-state', state);
+      byId('statusText').textContent = text;   // textContent only: no HTML injection
+      byId('loader').hidden = state !== 'loading';
+      byId('retryBtn').hidden = state !== 'error';
+    }
+
+    function checkHealth() {
+      setStatus('loading', 'Menyemak pelayan…');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.ok === true) {
+            setStatus('ok', 'Pelayan aktif.');
+          } else {
+            setStatus('error', 'Respons pelayan tidak dijangka.');
+          }
+        })
+        .withFailureHandler(function () {
+          // Do not display raw server errors to the user.
+          setStatus('error', 'Tidak dapat menghubungi pelayan. Sila cuba lagi.');
+        })
+        .getHealth();
+    }
+
+    function init() {
+      var nums = document.querySelectorAll('[data-roll]');
+      for (var i = 0; i < nums.length; i++) { roll(nums[i]); }
+      byId('retryBtn').addEventListener('click', checkHealth);
+      checkHealth();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
