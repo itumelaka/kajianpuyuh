@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { read } from './helpers.mjs';
 
-const GS = ['app/Code.gs', 'app/Config.gs', 'app/Auth.gs', 'app/Setup.gs'];
+const GS = ['app/Code.gs', 'app/Config.gs', 'app/Auth.gs', 'app/Setup.gs', 'app/Data.gs', 'app/Survey.gs', 'app/Responses.gs'];
 const HTML = ['app/Index.html', 'app/Styles.html', 'app/Scripts.html', 'app/Logo.html'];
 const ALLOWED_SERVICES = new Set(['HtmlService', 'PropertiesService', 'CacheService', 'LockService', 'UrlFetchApp', 'SpreadsheetApp', 'ContentService']);
 const KNOWN_SERVICES = /\b([A-Z][A-Za-z]*(App|Service))\b/g;

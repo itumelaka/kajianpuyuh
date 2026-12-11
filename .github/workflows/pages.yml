@@ -27,7 +27,9 @@ jobs:
           CLIENT_ID: ${{ vars.ESURVEY_OAUTH_CLIENT_ID }}
         run: |
           mkdir -p _site/assets/images
-          cp site/index.html site/portal.html site/style.css site/main.js site/portal.js _site/
+          mkdir -p _site/icons
+          cp site/index.html site/portal.html site/style.css site/main.js site/portal.js site/sw.js site/manifest.webmanifest _site/
+          cp site/icons/*.png _site/icons/
           cp assets/images/logo-dvs.png _site/assets/images/
           # Public config from repository variables, validated against strict patterns.
           node -e '

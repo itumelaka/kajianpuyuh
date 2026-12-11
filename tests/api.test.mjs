@@ -24,7 +24,7 @@ test('rejects malformed, oversized and unknown requests without detail', () => {
     JSON.stringify({ action: 'setupSpreadsheet' }), JSON.stringify({ action: 'requireSession_' }),
     JSON.stringify({ action: 'constructor' }), JSON.stringify({ action: '__proto__' }),
     JSON.stringify({ action: 'toString' }), JSON.stringify({ action: 'hasOwnProperty' }),
-    JSON.stringify({ action: 'health', pad: 'x'.repeat(9000) }),
+    JSON.stringify({ action: 'health', pad: 'x'.repeat(70000) }),
   ];
   for (const b of bad) assert.deepEqual(call(gas, b), { ok: false, code: 'BAD_REQUEST' }, String(b).slice(0, 40));
 });

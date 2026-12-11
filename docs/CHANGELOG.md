@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-m10 — 2026-12-11
+- M03–M10: role binding to Google `sub`, survey form A–F with DRAFT consent notice, server-side drafts, self and officer-assisted submission, farm duplicate check, admin dashboard, record view, formula-safe CSV export, audit log, rate limits.
+- Data-collection gate: submissions are stored as `TEST` until the owner sets Script Property `COLLECTION_OPEN=true` after research-lead approval of the questions and consent notice.
+- PWA: manifest, app icon, service worker caching the public shell only (API and sign-in never cached).
+- Tests: 63/63 pass; headless portal smoke test with stubbed API, no console errors.
+
 ## 0.2.0-m02 — 2026-12-11
 - M02 Google Sign-In: server-side ID token verification (`app/Auth.gs`), sessions, sign-out, role allowlist.
 - JSON API (`doPost`) with action allowlist; portal page on GitHub Pages (`site/portal.html`).

@@ -36,8 +36,11 @@ function signIn(idToken) {
   try {
     var claims = verifyIdToken_(idToken, nowSec_());
     var role = resolveRole_(claims);
+    var uid = userIdForSub_(claims.sub);
+    // M03: bind elevated roles to the Google account (sub) first seen for that email.
+    role = recordUserLogin_(uid, claims, role);
     var sessionId = randomId_() + randomId_();
-    var user = { sub: claims.sub, email: claims.email, name: claims.name || '', role: role };
+    var user = { uid: uid, sub: claims.sub, email: claims.email, name: claims.name || '', role: role };
     CacheService.getScriptCache().put('sess:' + sessionId, JSON.stringify(user), SESSION_TTL_SEC_);
     return { ok: true, sessionId: sessionId, user: publicUser_(user) };
   } catch (e) {
@@ -211,6 +214,7 @@ function loadSession_(sessionId) {
   var raw = CacheService.getScriptCache().get('sess:' + sessionId);
   if (!raw) { return null; }
   var user = JSON.parse(raw);
+  if (typeof user.uid !== 'string' || !/^U[0-9a-f]{32}$/.test(user.uid)) { return null; }
   return ROLES_.indexOf(user.role) === -1 ? null : user;
 }
 
@@ -220,6 +224,12 @@ function publicUser_(user) { return { email: user.email, name: user.name, role: 
 
 /** 128 random bits as 32 hex chars (from a v4 UUID's random source). */
 function randomId_() { return Utilities.getUuid().replace(/-/g, ''); }
+
+/** Stable, non-reversible internal user ID derived from the Google subject. */
+function userIdForSub_(sub) {
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'esurvey-user:' + sub, Utilities.Charset.UTF_8);
+  return 'U' + bytesToHex_(d).slice(0, 32);
+}
 
 function nowSec_() { return Math.floor(Date.now() / 1000); }
 

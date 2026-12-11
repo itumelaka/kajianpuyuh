@@ -10,7 +10,7 @@ export const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
 export const trackedFiles = () =>
   execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 
-export const GS_FILES = ['app/Config.gs', 'app/Code.gs', 'app/Auth.gs', 'app/Setup.gs'];
+export const GS_FILES = ['app/Config.gs', 'app/Code.gs', 'app/Auth.gs', 'app/Setup.gs', 'app/Data.gs', 'app/Survey.gs', 'app/Responses.gs'];
 
 const toSigned = (buf) => Array.from(buf, (b) => (b > 127 ? b - 256 : b));
 const toBuf = (bytes) => Buffer.from(bytes.map((b) => (b + 256) % 256));
@@ -18,13 +18,25 @@ const toBuf = (bytes) => Buffer.from(bytes.map((b) => (b + 256) % 256));
 /** In-memory fake spreadsheet, enough for Setup.gs. */
 function fakeSpreadsheetApp(store) {
   function makeSheet(name) {
+    // Emulates Sheets input parsing: a leading apostrophe forces literal text
+    // (and is not returned); unprefixed text starting with '=' becomes a
+    // formula; ISO-looking date text becomes a Date.
+    const parse = (v) => {
+      if (typeof v !== 'string') return v;
+      if (v.startsWith("'")) return v.slice(1);
+      if (v.startsWith('=')) { sh.formulas.push(v); return '#FORMULA'; }
+      if (/^\d{4}-\d{2}-\d{2}(T[\d:.]+Z)?$/.test(v)) return new Date(v);
+      return v;
+    };
     const sh = {
-      name, rows: [],
+      name, rows: [], raw: [], formulas: [],
       getLastRow: () => sh.rows.length,
       getRange: (r, c, nr, nc) => ({
-        setValues(v) { for (let i = 0; i < nr; i++) sh.rows[r - 1 + i] = v[i].slice(); return this; },
+        setValues(v) { for (let i = 0; i < nr; i++) { sh.raw[r - 1 + i] = v[i].slice(); sh.rows[r - 1 + i] = v[i].map(parse); } return this; },
         setFontWeight() { return this; },
       }),
+      getDataRange: () => ({ getValues: () => sh.rows.map((row) => row.slice()) }),
+      appendRow(v) { sh.raw.push(v.slice()); sh.rows.push(v.map(parse)); },
       setFrozenRows() {},
     };
     return sh;
@@ -94,6 +106,7 @@ export function loadGas({ props = {}, jwks = { keys: [] }, activeUser = 'owner@g
       computeDigest: (alg, str) => toSigned(createHash(alg).update(str, 'utf8').digest()),
       newBlob: (bytes) => ({ getDataAsString: () => toBuf(bytes).toString('utf8') }),
       getUuid: () => randomUUID(),
+      formatDate: (d, tz, fmt) => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10),
     },
     Session: {
       getActiveUser: () => ({ getEmail: () => activeUser }),
