@@ -25,7 +25,7 @@ function env(props = {}) {
   return { ...e, login, api, sheet, table, sessions };
 }
 
-const CONSENT = { consent: true, consentVersion: '0.1-draft' };
+const CONSENT = { consent: true, consentVersion: '1.0' };
 const answers = {
   A01: { status: 'ANSWERED', value: 'Penternak Ujian' },
   A02: { status: 'ANSWERED', value: 'Ladang Sintetik' },
@@ -35,12 +35,12 @@ const answers = {
   F07: { status: 'DECLINED' },
 };
 
-test('survey definition requires a session and is marked provisional', () => {
+test('survey definition requires a session and is marked approved', () => {
   const t = env();
   assert.deepEqual(t.api({ action: 'survey', sessionId: 'f'.repeat(64) }), { ok: false, code: 'UNAUTHENTICATED' });
   const res = t.api({ action: 'survey', sessionId: t.login('r1', 'respondent') });
   assert.equal(res.data.fields.length, 36);
-  assert.equal(res.data.approvalStatus, 'PROVISIONAL - NOT APPROVED');
+  assert.equal(res.data.approvalStatus, 'APPROVED');
   assert.equal(res.data.collectionOpen, false);
   assert.equal(res.data.sections.length, 6);
 });
@@ -77,7 +77,7 @@ test('answers are strictly validated', () => {
 test('consent is required for every submission', () => {
   const t = env();
   const s = t.login('r1', 'respondent');
-  for (const c of [{}, { consent: true }, { consent: 'true', consentVersion: '0.1-draft' }, { consent: true, consentVersion: 'old' }]) {
+  for (const c of [{}, { consent: true }, { consent: 'true', consentVersion: '1.0' }, { consent: true, consentVersion: 'old' }]) {
     assert.equal(t.api({ action: 'submit', sessionId: s, answers, idempotencyKey: randomUUID(), ...c }).code, 'CONSENT_REQUIRED');
   }
 });

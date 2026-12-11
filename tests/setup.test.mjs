@@ -14,7 +14,7 @@ test('setupSpreadsheet creates a private sheet with all handover tabs and provis
   assert.ok(!names.includes('Sheet1'));
   const q = ss.getSheetByName('QUESTIONS').rows;
   assert.equal(q.length, 1 + 36);
-  assert.ok(q.slice(1).every((r) => r[10] === 'PROVISIONAL - NOT APPROVED'));
+  assert.ok(q.slice(1).every((r) => r[10] === 'APPROVED'));
   const resp = ss.getSheetByName('RESPONSES').rows[0];
   assert.ok(resp.includes('response_id') && resp.includes('idempotency_key') && resp.includes('D01__num') && resp.includes('A01__status'));
   assert.ok(!resp.includes('B04'), 'repeatable field goes to child table');

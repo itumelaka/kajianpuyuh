@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — 2026-12-11 (GO)
+- Owner approved the system, questions and consent notice for live data collection (GO, 2026-12-11).
+- Form version 1.0, consent version 1.0; `COLLECTION_OPEN=true` set in the dev deployment, which is the live system.
+- Earlier TEST records stay marked TEST and are excluded from statistics and default exports.
+
 ## 0.4.0 — 2026-12-11
 - M09: statistics (counts by method and day, numeric summaries per unit, frequent text answers), SVG charts, printable A4 report (save as PDF from the browser).
 - Audited admin corrections with revision check and REVISIONS history.

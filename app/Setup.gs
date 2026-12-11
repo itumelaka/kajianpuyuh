@@ -8,10 +8,10 @@
  * overwrites existing data. Synthetic/test data only until research approval.
  */
 
-var FORM_VERSION_ = '0.1-provisional';
+var FORM_VERSION_ = '1.0';
 
-/** Provisional field inventory from the master handover. NOT approved wording. */
-var PROVISIONAL_FIELDS_ = [
+/** Survey field inventory (approved for collection by the owner, 2026-12-11). */
+var SURVEY_FIELDS_ = [
   ['A01', 'A', 'Owner name', 'text', ''], ['A02', 'A', 'Farm name', 'text', ''],
   ['A03', 'A', 'Farm address', 'paragraph', ''], ['A04', 'A', 'Farming specialisation', 'text', ''],
   ['A05', 'A', 'Breed', 'text', ''], ['A06', 'A', 'Farming experience', 'number', 'years/months'],
@@ -39,7 +39,7 @@ function responseHeaders_() {
     'collection_method', 'visit_date', 'created_at', 'updated_at', 'submitted_at', 'status', 'consent_status',
     'consent_version', 'consent_time', 'form_version', 'officer_notes', 'revision', 'idempotency_key'];
   var fields = [];
-  PROVISIONAL_FIELDS_.forEach(function (f) {
+  SURVEY_FIELDS_.forEach(function (f) {
     if (f[3] === 'repeatable') { return; } // stored in child table
     fields.push(f[0], f[0] + '__status');
     if (f[3] === 'number') { fields.push(f[0] + '__num', f[0] + '__unit'); }
@@ -107,8 +107,8 @@ function setupSpreadsheet() {
 
 function seedQuestions_(sh) {
   if (sh.getLastRow() > 1) { return; }
-  var rows = PROVISIONAL_FIELDS_.map(function (f, i) {
-    return [FORM_VERSION_, f[0], f[1], i + 1, f[2], '', f[3], f[4], 'PENDING', 'PENDING', 'PROVISIONAL - NOT APPROVED'];
+  var rows = SURVEY_FIELDS_.map(function (f, i) {
+    return [FORM_VERSION_, f[0], f[1], i + 1, f[2], '', f[3], f[4], 'NO', 'ALL', 'APPROVED'];
   });
   sh.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
 }
