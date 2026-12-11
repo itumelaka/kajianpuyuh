@@ -144,3 +144,17 @@ test('signing keys are cached between sign-ins', () => {
   }
   assert.equal(calls.fetches, 1);
 });
+
+test('accepts valid signatures that begin with a zero octet (RFC 8017)', () => {
+  const { gas, claims } = setup();
+  let tried = 0;
+  for (let i = 0; i < 4000; i++) {
+    const { nonce } = gas.getLoginNonce();
+    const token = makeToken(claims(nonce, { name: 'F' + i }));
+    if (Buffer.from(token.split('.')[2], 'base64url')[0] !== 0) { continue; }
+    tried++;
+    assert.equal(gas.signIn(token).ok, true);
+    if (tried === 2) { break; }
+  }
+  assert.ok(tried > 0, 'no zero-leading signature generated');
+});
