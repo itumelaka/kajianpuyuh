@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-m02 — 2026-12-11
+- M02 Google Sign-In: server-side ID token verification (`app/Auth.gs`), sessions, sign-out, role allowlist.
+- JSON API (`doPost`) with action allowlist; portal page on GitHub Pages (`site/portal.html`).
+- Private spreadsheet setup (`app/Setup.gs`) with handover tabs and PROVISIONAL questions; dev spreadsheet created.
+- Decision: GIS cannot run inside Apps Script pages; portal on Pages + GAS API approved by owner.
+- Tests: 48/48 pass.
+
 ## 0.1.0-m01 — 2026-12-11
 - M01 System Foundation: `.gitignore`, `.claspignore`, environment config (`APP_ENV`), clasp example, Apps Script shell (`app/`), automated tests (`tests/`), CI with tests and gitleaks secret scan, Dependabot for actions.
 - Docs: `docs/ENVIRONMENTS.md`, `docs/ROADMAP.md`, `docs/modules/M01_FOUNDATION.md`.

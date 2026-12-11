@@ -1,0 +1,39 @@
+# M02 — Google Authentication
+
+Status: **SECURITY_TEST_PENDING** (automated security tests pass; live sign-in test pending until the portal is published on GitHub Pages; reviewer approval pending).
+
+## Decision (approved by project owner, 2026-12-11)
+Google Identity Services cannot run inside the Apps Script page: Google rejects `*.googleusercontent.com` (the HTML Service origin) as an authorised JavaScript origin ("uses a forbidden domain"). Chosen architecture:
+
+- **Portal** (sign-in, later the survey form): static page on GitHub Pages (`site/portal.html`), stable origin `https://itumelaka.github.io`.
+- **API**: Apps Script web app `doPost`, executing as the owner. Transport is public (required for cross-origin calls without Google cookies); every protected operation is authorised from a server-side session.
+- **Data**: private spreadsheet owned by the project owner; never shared with respondents.
+
+Rejected: "execute as user accessing" — every farmer would see an unverified-app consent screen and data access would need a second project.
+
+## Controls
+- ID token verified on the server: RS256 signature against Google JWKS (cached, refreshed on unknown `kid`), `alg` pinned, `iss`, `aud`, `azp`, `exp`, `iat`, `sub`, `email_verified`.
+- Login replay protection: server-issued one-time nonce (10 min), consumed under lock.
+- Sessions: 256-bit random IDs, server-side, 6 h expiry, revoked on sign-out; kept in browser memory only. No cookies, so CSRF does not apply.
+- Roles: private `ROLE_ALLOWLIST` Script Property; unknown users are respondents; admin/owner only for Google-owned identities (Gmail or Workspace `hd`). Deny by default via `requireSession_`.
+- API: explicit action allowlist, 8 KB body limit, generic error codes, no stack traces.
+- Portal: strict CSP (only GIS and the Apps Script API), no inline script/style, no forms, `textContent` only. Deployment values injected at build from repository variables and pattern-validated.
+
+## Evidence
+| Check | Result |
+|---|---|
+| Valid token → session; roles from allowlist | Pass (unit) |
+| Forged key, tampered payload, stripped signature, `alg: none`, HS256 confusion, unknown `kid`, malformed/oversized | Rejected (unit) |
+| Wrong `iss`/`aud`/`azp`, expired, future `iat`, unverified email, missing `sub`/email | Rejected (unit) |
+| Nonce missing / not issued / replayed | Rejected (unit) |
+| Sign-out revokes; bogus or tampered sessions rejected; role guard | Pass (unit) |
+| API: malformed, oversized, unknown and prototype-name actions; masked internal errors | Pass (unit) |
+| Mutation checks (remove aud check, nonce, signature, email_verified, hd rule) | Each caught |
+| Live sign-in with a real Google account via portal | **Pending** (needs Pages publish) |
+| Gmail + government Workspace account test | **Pending** |
+
+## Residual risks / follow-ups
+- Public API transport: abuse limited by Apps Script quotas only; add per-session rate limits in M05.
+- OAuth consent screen is in Testing mode (test users only) until published.
+- `spreadsheets` scope covers all of the owner's sheets; use a dedicated owner account for production.
+- Bind admin identities to Google `sub` at onboarding (M03).

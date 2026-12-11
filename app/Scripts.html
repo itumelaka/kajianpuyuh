@@ -49,96 +49,11 @@
         .getHealth();
     }
 
-    // ---------------------------------------------------------- Sign-In (M02)
-    // The session ID lives only in this closure: never in browser storage,
-    // cookies or the URL.
-    var sessionId = null;
-    var clientId = byId('authCard').getAttribute('data-client-id');
-
-    function setAuth(state, text) {
-      byId('authText').textContent = text;
-      byId('authText').parentNode.setAttribute('data-state', state);
-      byId('authLoader').hidden = state !== 'loading';
-    }
-
-    function showUser(user) {
-      byId('gsiButton').hidden = true;
-      byId('userBox').hidden = false;
-      byId('userName').textContent = user.name || 'Pengguna';
-      byId('userEmail').textContent = user.email;
-      var roleLabel = { owner: 'Pemilik', admin: 'Pentadbir', respondent: 'Responden' };
-      byId('userRole').textContent = roleLabel[user.role] || 'Responden';
-      setAuth('ok', 'Anda telah log masuk.');
-    }
-
-    function showSignedOut(message) {
-      sessionId = null;
-      byId('userBox').hidden = true;
-      byId('gsiButton').hidden = false;
-      setAuth('idle', message || 'Sila log masuk dengan akaun Google.');
-      prepareGoogleButton();
-    }
-
-    function onCredential(response) {
-      setAuth('loading', 'Mengesahkan akaun…');
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (res && res.ok) { sessionId = res.sessionId; showUser(res.user); }
-          else { showSignedOut('Log masuk gagal. Sila cuba lagi.'); }
-        })
-        .withFailureHandler(function () { showSignedOut('Log masuk gagal. Sila cuba lagi.'); })
-        .signIn(response && response.credential);
-    }
-
-    /** Each attempt uses a fresh one-time nonce from the server. */
-    function prepareGoogleButton() {
-      google.script.run
-        .withSuccessHandler(function (res) {
-          google.accounts.id.initialize({
-            client_id: clientId,
-            nonce: res.nonce,
-            callback: onCredential,
-            auto_select: false,
-            cancel_on_tap_outside: true,
-            ux_mode: 'popup'
-          });
-          var box = byId('gsiButton');
-          box.textContent = '';
-          google.accounts.id.renderButton(box, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', locale: 'ms' });
-        })
-        .withFailureHandler(function () { setAuth('error', 'Log masuk tidak tersedia buat masa ini.'); })
-        .getLoginNonce();
-    }
-
-    function signOutNow() {
-      var id = sessionId;
-      sessionId = null;
-      if (window.google && google.accounts && google.accounts.id) { google.accounts.id.disableAutoSelect(); }
-      setAuth('loading', 'Log keluar…');
-      google.script.run
-        .withSuccessHandler(function () { showSignedOut('Anda telah log keluar.'); })
-        .withFailureHandler(function () { showSignedOut('Anda telah log keluar.'); })
-        .signOut(id);
-    }
-
-    function initAuth() {
-      if (!clientId) { setAuth('error', 'Log masuk Google belum dikonfigurasi.'); return; }
-      byId('signOutBtn').addEventListener('click', signOutNow);
-      var waited = 0;
-      (function waitForGis() {
-        if (window.google && google.accounts && google.accounts.id) { showSignedOut(); return; }
-        waited += 200;
-        if (waited > 10000) { setAuth('error', 'Perkhidmatan Google tidak dapat dimuatkan.'); return; }
-        window.setTimeout(waitForGis, 200);
-      })();
-    }
-
     function init() {
       var nums = document.querySelectorAll('[data-roll]');
       for (var i = 0; i < nums.length; i++) { roll(nums[i]); }
       byId('retryBtn').addEventListener('click', checkHealth);
       checkHealth();
-      initAuth();
     }
 
     if (document.readyState === 'loading') {

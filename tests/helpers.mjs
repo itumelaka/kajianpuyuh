@@ -100,6 +100,10 @@ export function loadGas({ props = {}, jwks = { keys: [] }, activeUser = 'owner@g
       getEffectiveUser: () => ({ getEmail: () => effectiveUser }),
     },
     SpreadsheetApp: fakeSpreadsheetApp(sheets),
+    ContentService: {
+      MimeType: { JSON: 'application/json' },
+      createTextOutput: (text) => ({ text, mime: null, setMimeType(m) { this.mime = m; return this; } }),
+    },
   };
   vm.createContext(sandbox);
   for (const f of GS_FILES) vm.runInContext(read(f), sandbox, { filename: f });

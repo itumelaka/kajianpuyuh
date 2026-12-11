@@ -4,7 +4,7 @@ import { read } from './helpers.mjs';
 
 const GS = ['app/Code.gs', 'app/Config.gs', 'app/Auth.gs', 'app/Setup.gs'];
 const HTML = ['app/Index.html', 'app/Styles.html', 'app/Scripts.html', 'app/Logo.html'];
-const ALLOWED_SERVICES = new Set(['HtmlService', 'PropertiesService', 'CacheService', 'LockService', 'UrlFetchApp', 'SpreadsheetApp']);
+const ALLOWED_SERVICES = new Set(['HtmlService', 'PropertiesService', 'CacheService', 'LockService', 'UrlFetchApp', 'SpreadsheetApp', 'ContentService']);
 const KNOWN_SERVICES = /\b([A-Z][A-Za-z]*(App|Service))\b/g;
 
 test('UrlFetchApp is used only for Google signing keys', () => {
@@ -38,7 +38,7 @@ test('client code avoids unsafe DOM sinks and inline handlers', () => {
     assert.doesNotMatch(src, /\beval\s*\(|new Function\s*\(|setTimeout\s*\(\s*['"]/, f);
     assert.doesNotMatch(src, /<[^>]+\son[a-z]+\s*=/i, `${f}: inline event handler`);
     const srcs = [...src.matchAll(/<script[^>]+src="([^"]+)"/gi)].map((x) => x[1]);
-    for (const s of srcs) assert.equal(s, 'https://accounts.google.com/gsi/client', `${f}: unexpected external script ${s}`);
+    assert.deepEqual(srcs, [], `${f}: external scripts not allowed in the GAS page`);
     assert.doesNotMatch(src, /localStorage|sessionStorage/, `${f}: browser storage`);
   }
 });

@@ -4,7 +4,6 @@
     <base target="_top">
     <meta charset="utf-8">
     <?!= include_('Styles'); ?>
-    <script src="https://accounts.google.com/gsi/client" async></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Langkau ke kandungan</a>
@@ -27,8 +26,8 @@
       <section class="card card-3d" aria-labelledby="introTitle">
         <h1 id="introTitle">Sistem dalam pembangunan</h1>
         <p>
-          Log masuk Google sedang diuji (M02). Soal selidik dan penyimpanan data
-          belum diaktifkan.
+          Ini ialah pelayan API eSurvey Puyuh ITU. Log masuk dan borang
+          disediakan di laman portal rasmi, bukan di halaman ini.
         </p>
         <div class="stats">
           <div class="stat">
@@ -41,21 +40,6 @@
             <span class="stat-label">Modul dalam pelan</span>
             <span class="sr-only">Modul dalam pelan: 11</span>
           </div>
-        </div>
-      </section>
-
-      <section class="card card-3d" aria-labelledby="authTitle" id="authCard" data-client-id="<?= clientId ?>">
-        <h2 id="authTitle">Log masuk</h2>
-        <div class="status" role="status" aria-live="polite">
-          <span class="loader" id="authLoader" hidden aria-hidden="true"></span>
-          <span id="authText">Menyediakan log masuk Google…</span>
-        </div>
-        <div id="gsiButton" class="gsi-button"></div>
-        <div id="userBox" class="user-box" hidden>
-          <p class="user-name" id="userName"></p>
-          <p class="user-email" id="userEmail"></p>
-          <p><span class="role-badge" id="userRole"></span></p>
-          <button type="button" class="btn btn-ghost" id="signOutBtn">Log keluar</button>
         </div>
       </section>
 
