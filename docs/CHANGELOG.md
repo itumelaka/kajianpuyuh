@@ -6,6 +6,7 @@
 - Private spreadsheet setup (`app/Setup.gs`) with handover tabs and PROVISIONAL questions; dev spreadsheet created.
 - Decision: GIS cannot run inside Apps Script pages; portal on Pages + GAS API approved by owner.
 - Tests: 48/48 pass.
+- Fix: RSA verification wrongly rejected valid signatures starting with a zero octet (~1 in 256 sign-ins); now checks raw length per RFC 8017. Regression test added (49/49).
 - Live: Pages portal published; sign-in with a government Workspace account passed (respondent role by default).
 
 ## 0.1.0-m01 — 2026-12-11

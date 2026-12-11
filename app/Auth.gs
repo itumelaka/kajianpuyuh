@@ -177,7 +177,8 @@ function rsaVerifySha256_(signingInput, sigBytes, nB64, eB64) {
   var n = bytesToBigInt_(nBytes);
   var e = bytesToBigInt_(b64urlToBytes_(eB64));
   var k = unsignedLength_(nBytes);
-  if (unsignedLength_(sigBytes) !== k) { return false; }
+  // RFC 8017 8.2.2: signature is exactly k octets; leading zero octets are part of it.
+  if (sigBytes.length !== k) { return false; }
   var s = bytesToBigInt_(sigBytes);
   if (s >= n) { return false; }
   var em = modPow_(s, e, n).toString(16);
