@@ -7,7 +7,7 @@
  * verified Google ID token (see Auth.gs). Storage: Data.gs, Responses.gs.
  */
 
-var APP_VERSION = '0.3.0-m10';
+var APP_VERSION = '0.4.0';
 
 /** Only these HTML partials may be included into the page. */
 var INCLUDABLE_ = ['Styles', 'Scripts', 'Logo'];
@@ -74,7 +74,9 @@ var API_ACTIONS_ = {
   adminList: function (req) { return adminListResponses_(req.sessionId, req.page); },
   adminGet: function (req) { return adminGetResponse_(req.sessionId, req.responseId); },
   adminExport: function (req) { return adminExport_(req.sessionId, req.includeTest); },
-  ownerAudit: function (req) { return ownerAudit_(req.sessionId, req.page); }
+  ownerAudit: function (req) { return ownerAudit_(req.sessionId, req.page); },
+  adminAnalytics: function (req) { return adminAnalytics_(req.sessionId, req.includeTest); },
+  adminUpdate: function (req) { return adminUpdateResponse_(req.sessionId, req); }
 };
 
 function doPost(e) {

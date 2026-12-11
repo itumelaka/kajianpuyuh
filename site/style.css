@@ -96,3 +96,21 @@ table.audit { width: 100%; border-collapse: collapse; font-size: .85rem; }
 table.audit th, table.audit td { text-align: left; padding: 6px; border-bottom: 1px solid #dde3ee; }
 @media (max-width: 600px) { .cage-row { grid-template-columns: 1fr 1fr; } }
 .field .label-en { display: block; font-weight: 400; font-style: italic; font-size: .9rem; color: #4a5d7e; }
+
+/* ---- Statistics & report (M09) ---- */
+.chart { margin: 16px 0; background: #fff; border: 1px solid #dde3ee; border-radius: 12px; padding: 10px 12px; break-inside: avoid; }
+.chart figcaption { font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.report-head { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+.report-head h3 { margin: 0; color: var(--navy); }
+.table-wrap { overflow-x: auto; }
+.stats-table td:first-child { min-width: 200px; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; }
+  .hero, .skip-link, #main > section:first-child, .back, .no-print, .test-banner, .status, #appTitle { display: none !important; }
+  .stage { display: block; padding: 0; perspective: none; }
+  .card, .card-3d { box-shadow: none !important; transform: none !important; border: 0; padding: 0; background: #fff; }
+  .stat { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .chart svg rect { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h4 { break-after: avoid; }
+}

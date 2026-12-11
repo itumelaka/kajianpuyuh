@@ -63,6 +63,7 @@ function updateObject_(table, row, changes) {
 function safeCell_(v) {
   if (v === null || v === undefined) { return ''; }
   if (typeof v === 'number' || typeof v === 'boolean') { return v; }
+  if (isDate_(v)) { return v.toISOString(); }
   var s = String(v);
   return /^[=+\-@\t\r\n]/.test(s) ? "'" + s : s;
 }
@@ -70,10 +71,10 @@ function safeCell_(v) {
 function isoNow_() { return new Date().toISOString(); }
 
 /** Sheets may turn stored ISO text into Date objects; normalise on read. */
-function ts_(v) { return v instanceof Date ? v.toISOString() : String(v === undefined || v === null ? '' : v); }
+function ts_(v) { return isDate_(v) ? v.toISOString() : String(v === undefined || v === null ? '' : v); }
 
 function dateOnly_(v) {
-  if (v instanceof Date) { return Utilities.formatDate(v, DATA_TZ_, 'yyyy-MM-dd'); }
+  if (isDate_(v)) { return Utilities.formatDate(v, DATA_TZ_, 'yyyy-MM-dd'); }
   return String(v === undefined || v === null ? '' : v);
 }
 
@@ -150,3 +151,5 @@ function rateLimit_(key, max, windowSec) {
 function collectionOpen_() {
   return PropertiesService.getScriptProperties().getProperty('COLLECTION_OPEN') === 'true';
 }
+
+function isDate_(v) { return Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime()); }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-11
+- M09: statistics (counts by method and day, numeric summaries per unit, frequent text answers), SVG charts, printable A4 report (save as PDF from the browser).
+- Audited admin corrections with revision check and REVISIONS history.
+- Fix: Date cells are written back as ISO text when a row is updated.
+- Tests: 66/66; portal smoke test (form, assisted visit, correction, report, PDF) clean.
+
 ## 0.3.0-m10 — 2026-12-11
 - M03–M10: role binding to Google `sub`, survey form A–F with DRAFT consent notice, server-side drafts, self and officer-assisted submission, farm duplicate check, admin dashboard, record view, formula-safe CSV export, audit log, rate limits.
 - Data-collection gate: submissions are stored as `TEST` until the owner sets Script Property `COLLECTION_OPEN=true` after research-lead approval of the questions and consent notice.
