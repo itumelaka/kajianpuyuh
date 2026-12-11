@@ -1,6 +1,6 @@
 # M02 — Google Authentication
 
-Status: **SECURITY_TEST_PENDING** (automated tests pass; live sign-in with a government Workspace account passed on 2026-12-11; Gmail-account live test and reviewer approval pending).
+Status: **SECURITY_TEST_PENDING** (automated tests pass; live sign-in with a government Workspace account passed on 2026-12-11; allowlisted admin role verified live; Gmail-account live test and reviewer approval pending).
 
 ## Decision (approved by project owner, 2026-12-11)
 Google Identity Services cannot run inside the Apps Script page: Google rejects `*.googleusercontent.com` (the HTML Service origin) as an authorised JavaScript origin ("uses a forbidden domain"). Chosen architecture:
@@ -31,7 +31,8 @@ Rejected: "execute as user accessing" — every farmer would see an unverified-a
 | Mutation checks (remove aud check, nonce, signature, email_verified, hd rule) | Each caught |
 | Live API (dev deployment): health, nonce, unknown/private action, bad JSON, forged token, bogus session | Pass (2026-12-11) |
 | Live sign-in via Pages portal, government Workspace account (not allowlisted) | Pass: session issued, role defaulted to respondent (2026-12-11) |
-| Live sign-in with a Gmail account / allowlisted admin | **Pending** |
+| Live sign-in, allowlisted admin (government Workspace account) after private allowlist set in Script Properties | Pass: role admin (2026-12-11) |
+| Live sign-in with a Gmail account (owner/admin) | **Pending** |
 
 ## Residual risks / follow-ups
 - Public API transport: abuse limited by Apps Script quotas only; add per-session rate limits in M05.

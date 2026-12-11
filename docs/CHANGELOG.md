@@ -7,6 +7,7 @@
 - Decision: GIS cannot run inside Apps Script pages; portal on Pages + GAS API approved by owner.
 - Tests: 48/48 pass.
 - Live: Pages portal published; sign-in with a government Workspace account passed (respondent role by default).
+- Private role allowlist (1 owner, 5 admins) configured in Script Properties only; admin role verified live.
 
 ## 0.1.0-m01 — 2026-12-11
 - M01 System Foundation: `.gitignore`, `.claspignore`, environment config (`APP_ENV`), clasp example, Apps Script shell (`app/`), automated tests (`tests/`), CI with tests and gitleaks secret scan, Dependabot for actions.
