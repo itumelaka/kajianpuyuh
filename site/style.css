@@ -95,3 +95,4 @@ body {
 table.audit { width: 100%; border-collapse: collapse; font-size: .85rem; }
 table.audit th, table.audit td { text-align: left; padding: 6px; border-bottom: 1px solid #dde3ee; }
 @media (max-width: 600px) { .cage-row { grid-template-columns: 1fr 1fr; } }
+.field .label-en { display: block; font-weight: 400; font-style: italic; font-size: .9rem; color: #4a5d7e; }

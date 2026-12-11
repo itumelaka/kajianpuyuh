@@ -7,13 +7,29 @@
  */
 
 var SECTIONS_ = [
-  ['A', 'Profil penternak dan ladang'],
-  ['B', 'Sistem perumahan dan sangkar'],
-  ['C', 'Pemakanan'],
-  ['D', 'Prestasi pengeluaran'],
-  ['E', 'Pemasaran'],
-  ['F', 'Ciri baka yang diingini']
+  ['A', 'Profil penternak dan ladang / Farmer and farm profile'],
+  ['B', 'Sistem perumahan dan sangkar / Housing and cage system'],
+  ['C', 'Pemakanan / Feeding'],
+  ['D', 'Prestasi pengeluaran / Production performance'],
+  ['E', 'Pemasaran / Marketing'],
+  ['F', 'Ciri baka yang diingini / Desired breed traits']
 ];
+
+/** Malay translation of the PROVISIONAL English labels (translation only, not approved wording). */
+var LABELS_MS_ = {
+  A01: 'Nama pemilik', A02: 'Nama ladang', A03: 'Alamat ladang', A04: 'Pengkhususan penternakan', A05: 'Baka',
+  A06: 'Pengalaman menternak', A07: 'Populasi semasa',
+  B01: 'Sistem perumahan', B02: 'Keluasan kawasan perumahan', B03: 'Jenis/reka bentuk sangkar',
+  B04: 'Dimensi sangkar mengikut jenis', B05: 'Bilangan burung bagi setiap sangkar',
+  C01: 'Jenis/jenama makanan', C02: 'Makanan lain/suplemen', C03: 'Kuantiti makanan harian', C04: 'Kaedah pemberian makanan',
+  D01: 'Purata berat hidup', D02: 'Purata berat diproses, jika berkaitan', D03: 'Umur pemasaran', D04: 'Kekangan pengeluaran',
+  E01: 'Saiz/berat paling banyak diminta', E02: 'Kaedah jualan dan pembungkusan', E02a: 'Bilangan burung setiap pek, jika berkaitan',
+  E02b: 'Berat bersih pek, jika berkaitan', E03: 'Harga jualan dan asasnya', E04: 'Pasaran/saluran', E05: 'Kategori pembeli tetap',
+  E06: 'Pengaturan pemprosesan', E07: 'Kekangan pemasaran',
+  F01: 'Saiz yang diingini', F02: 'Berat hidup yang diingini', F03: 'Berat karkas yang diingini',
+  F04: 'Umur yang diingini untuk mencapai berat sasaran', F05: 'Ciri baka yang diingini', F06: 'Sebab ciri yang diingini',
+  F07: 'Penambahbaikan/sokongan industri'
+};
 
 var CONSENT_VERSION_ = '0.1-draft';
 
@@ -52,7 +68,7 @@ function getSurveyDefinition_(sessionId) {
     consent: { version: CONSENT_VERSION_, text: CONSENT_TEXT_ },
     sections: SECTIONS_.map(function (s) { return { id: s[0], title: s[1] }; }),
     fields: PROVISIONAL_FIELDS_.map(function (f) {
-      return { id: f[0], section: f[1], label: f[2], type: f[3], unit: f[4], units: UNIT_CHOICES_[f[0]] || null };
+      return { id: f[0], section: f[1], label: (LABELS_MS_[f[0]] || f[2]) + ' / ' + f[2], labelMs: LABELS_MS_[f[0]] || '', labelEn: f[2], type: f[3], unit: f[4], units: UNIT_CHOICES_[f[0]] || null };
     })
   };
 }
