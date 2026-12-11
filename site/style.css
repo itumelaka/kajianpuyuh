@@ -90,7 +90,7 @@ body {
 .review dt { font-weight: 700; color: var(--navy); margin-top: 8px; }
 .review dd { margin: 0 0 4px; white-space: pre-wrap; }
 .error { color: var(--red); font-weight: 700; }
-.back { text-align: center; }
+.back { text-align: center; grid-column: 1 / -1; }
 .link-light { color: var(--white); }
 table.audit { width: 100%; border-collapse: collapse; font-size: .85rem; }
 table.audit th, table.audit td { text-align: left; padding: 6px; border-bottom: 1px solid #dde3ee; }
