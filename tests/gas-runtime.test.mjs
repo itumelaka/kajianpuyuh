@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadGas } from './helpers.mjs';
 
 test('doGet serves Index with title and anti-framing default', () => {
-  const { gas, calls, template } = loadGas({ appEnv: 'dev' });
+  const { gas, calls, template } = loadGas({ props: { APP_ENV: 'dev' } });
   gas.doGet();
   assert.deepEqual(calls.files, ['Index']);
   assert.equal(calls.title, 'eSurvey Puyuh ITU');
@@ -22,20 +22,20 @@ test('include_ refuses names outside the allowlist', () => {
 
 test('config fails closed for missing or unknown APP_ENV', () => {
   for (const v of [null, '', 'PROD', 'production', 'dev ', '<script>']) {
-    const cfg = loadGas({ appEnv: v }).gas.getAppConfig_();
+    const cfg = loadGas({ props: { APP_ENV: v } }).gas.getAppConfig_();
     assert.equal(cfg.env, 'unconfigured');
     assert.equal(cfg.isProd, false);
     assert.equal(cfg.configured, false);
   }
   for (const v of ['dev', 'staging', 'prod']) {
-    const cfg = loadGas({ appEnv: v }).gas.getAppConfig_();
+    const cfg = loadGas({ props: { APP_ENV: v } }).gas.getAppConfig_();
     assert.equal(cfg.env, v);
     assert.equal(cfg.isProd, v === 'prod');
   }
 });
 
 test('getHealth exposes only non-sensitive fields', () => {
-  const res = loadGas({ appEnv: 'staging' }).gas.getHealth();
+  const res = loadGas({ props: { APP_ENV: 'staging' } }).gas.getHealth();
   assert.deepEqual(Object.keys(res).sort(), ['env', 'ok', 'serverTime', 'version']);
   assert.equal(res.ok, true);
   assert.equal(res.env, 'staging');
@@ -46,5 +46,5 @@ test('only intended functions are publicly callable via google.script.run', () =
   // Apps Script hides functions whose names end with "_" from the client.
   const { gas } = loadGas();
   const publicFns = Object.keys(gas).filter((k) => typeof gas[k] === 'function' && !k.endsWith('_'));
-  assert.deepEqual(publicFns.sort(), ['doGet', 'getHealth']);
+  assert.deepEqual(publicFns.sort(), ['doGet', 'doPost', 'getHealth', 'getLoginNonce', 'getSession', 'setupSpreadsheet', 'signIn', 'signOut']);
 });

@@ -9,15 +9,23 @@ test('manifest uses V8 and Malaysian time zone', () => {
   assert.equal(m.timeZone, 'Asia/Kuala_Lumpur');
 });
 
-test('web app is not open to the public before approval (M01)', () => {
-  assert.equal(m.webapp.access, 'MYSELF');
-  assert.notEqual(m.webapp.access, 'ANYONE_ANONYMOUS');
+test('web app runs as owner; public transport is allowed only because every API call is authorised in-app', () => {
+  // ANYONE_ANONYMOUS is required so the GitHub Pages portal can call the API without Google
+  // cookies. doGet serves no data and doPost exposes only an explicit action allowlist
+  // (see gas-runtime/api tests). Sheets are never shared; only the owner identity touches them.
+  assert.ok(['MYSELF', 'ANYONE_ANONYMOUS'].includes(m.webapp.access));
   assert.equal(m.webapp.executeAs, 'USER_DEPLOYING');
 });
 
-test('no OAuth scopes requested beyond the M01 allowlist', () => {
-  const allowed = new Set([]); // M01 needs no data scopes.
-  for (const s of m.oauthScopes || []) assert.ok(allowed.has(s), `unexpected scope: ${s}`);
+test('OAuth scopes are explicit and limited to the reviewed allowlist', () => {
+  const allowed = new Set([
+    'https://www.googleapis.com/auth/script.external_request', // fetch Google signing keys (M02)
+    'https://www.googleapis.com/auth/spreadsheets',            // private datastore (owner execution only)
+    'https://www.googleapis.com/auth/userinfo.email',          // owner check in setupSpreadsheet
+  ]);
+  assert.ok(Array.isArray(m.oauthScopes), 'scopes must be declared explicitly');
+  for (const s of m.oauthScopes) assert.ok(allowed.has(s), `unexpected scope: ${s}`);
+  assert.ok(!m.oauthScopes.some((s) => /auth\/drive(\b|$)|gmail|mail\.google/.test(s)), 'no Drive/Gmail scopes');
 });
 
 test('no libraries or advanced services in M01', () => {

@@ -22,10 +22,20 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Assemble public site (site/ + public assets only)
+        env:
+          API_URL: ${{ vars.ESURVEY_API_URL }}
+          CLIENT_ID: ${{ vars.ESURVEY_OAUTH_CLIENT_ID }}
         run: |
           mkdir -p _site/assets/images
-          cp site/index.html site/style.css site/main.js _site/
+          cp site/index.html site/portal.html site/style.css site/main.js site/portal.js _site/
           cp assets/images/logo-dvs.png _site/assets/images/
+          # Public config from repository variables, validated against strict patterns.
+          node -e '
+            const api = process.env.API_URL || "", cid = process.env.CLIENT_ID || "";
+            if (api && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(api)) throw new Error("bad API_URL");
+            if (cid && !/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(cid)) throw new Error("bad CLIENT_ID");
+            require("fs").writeFileSync("_site/config.js", "window.ESURVEY_CONFIG = " + JSON.stringify({ apiUrl: api, clientId: cid }) + ";\n");
+          ' 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: _site

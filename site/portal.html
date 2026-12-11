@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Log masuk · eSurvey Puyuh ITU</title>
+  <link rel="icon" href="assets/images/logo-dvs.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Langkau ke kandungan</a>
+  <div class="env-banner">Versi ujian · Bukan untuk pengumpulan data sebenar</div>
+
+  <header class="hero">
+    <div class="brand">
+      <span class="brand-tile"><img src="assets/images/logo-dvs.png" alt="Logo Jabatan Perkhidmatan Veterinar" width="88" height="88"></span>
+      <div>
+        <p class="brand-title">eSurvey Puyuh ITU</p>
+        <p class="brand-sub">Institut Teknologi Unggas · Jabatan Perkhidmatan Veterinar</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="stage">
+    <section class="card card-3d" aria-labelledby="authTitle">
+      <h1 id="authTitle">Log masuk</h1>
+      <p>Gunakan akaun Google anda. Kami hanya menerima nama dan e-mel yang disahkan oleh Google.</p>
+      <div class="status" role="status" aria-live="polite">
+        <span class="loader" id="authLoader" hidden aria-hidden="true"></span>
+        <span id="authText">Menyediakan log masuk Google…</span>
+      </div>
+      <div id="gsiButton" class="gsi-button"></div>
+      <div id="userBox" class="user-box" hidden>
+        <p class="user-name" id="userName"></p>
+        <p class="user-email" id="userEmail"></p>
+        <p><span class="role-badge" id="userRole"></span></p>
+        <button type="button" class="btn" id="signOutBtn">Log keluar</button>
+      </div>
+    </section>
+
+    <section class="card card-3d" aria-labelledby="nextTitle">
+      <h2 id="nextTitle">Seterusnya</h2>
+      <p>Borang soal selidik (bahagian A–F) akan dibuka di sini selepas soalan diluluskan oleh pegawai penyelidik.</p>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-num" data-roll="6" aria-hidden="true">6</span>
+          <span class="stat-label">Bahagian soal selidik</span>
+          <span class="sr-only">6 bahagian soal selidik</span>
+        </div>
+      </div>
+      <p><a class="link" href="./">← Kembali ke laman utama</a></p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+  <script src="portal.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+</body>
+</html>
