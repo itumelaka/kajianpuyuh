@@ -35,7 +35,6 @@ var CONSENT_VERSION_ = '0.1-draft';
 
 /** DRAFT notice: purpose, voluntary participation, data use, access, contact. */
 var CONSENT_TEXT_ = [
-  'DRAF — belum diluluskan oleh pegawai penyelidik.',
   'Tujuan: kajian ini oleh Institut Teknologi Unggas (ITU), Jabatan Perkhidmatan Veterinar, mengumpul maklumat industri puyuh untuk tujuan penyelidikan.',
   'Penyertaan adalah sukarela. Anda boleh tidak menjawab mana-mana soalan atau berhenti pada bila-bila masa.',
   'Maklumat hanya digunakan untuk penyelidikan dan dilaporkan secara agregat. Akses kepada rekod individu terhad kepada pegawai yang diberi kuasa.',
