@@ -9,7 +9,7 @@
 var APP_VERSION = '0.1.0-m01';
 
 /** Only these HTML partials may be included into the page. */
-var INCLUDABLE_ = ['Styles', 'Scripts'];
+var INCLUDABLE_ = ['Styles', 'Scripts', 'Logo'];
 
 function doGet() {
   var config = getAppConfig_();

@@ -15,4 +15,4 @@ Statuses: NOT_STARTED / IN_PROGRESS / SECURITY_TEST_PENDING / BLOCKED / COMPLETE
 | M09 Analytics/Export | NOT_STARTED | |
 | M10 Audit | NOT_STARTED | Foundational audit starts with first write (M05) |
 | M11 Deployment | NOT_STARTED | |
-| Public landing page (GitHub Pages) | NOT_STARTED | Static, public-safe content only; no forms or data. Enabling Pages needs owner approval |
+| Public landing page (GitHub Pages) | IN_PROGRESS | `site/` + `pages.yml`; static, no forms or data, strict CSP. Goes live after merge once Pages source is set to GitHub Actions |

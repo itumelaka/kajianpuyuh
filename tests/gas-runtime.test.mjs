@@ -14,7 +14,8 @@ test('doGet serves Index with title and anti-framing default', () => {
 test('include_ refuses names outside the allowlist', () => {
   const { gas } = loadGas();
   assert.equal(gas.include_('Styles'), '<!-- partial -->');
-  for (const bad of ['Code', 'Index', '../x', '', null, 'styles']) {
+  assert.equal(gas.include_('Logo'), '<!-- partial -->');
+  for (const bad of ['Code', 'Index', 'Config', '../x', '', null, 'styles', 'logo']) {
     assert.throws(() => gas.include_(bad), /Include not allowed/);
   }
 });

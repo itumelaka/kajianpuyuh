@@ -35,11 +35,12 @@
 
   .site-header { padding: 20px 16px 4px; color: var(--white); }
   .brand { display: flex; gap: 12px; align-items: center; max-width: 960px; margin: 0 auto; }
-  .brand-mark {
-    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px;
-    background: var(--red); color: var(--white); font-weight: 800; letter-spacing: 1px;
-    box-shadow: 0 6px 0 #8f1724, 0 10px 20px rgba(0,0,0,.3);
+  .brand-tile {
+    display: grid; place-items: center; width: 72px; height: 72px; border-radius: 16px;
+    background: var(--white); flex: 0 0 auto;
+    box-shadow: 0 5px 0 var(--red), 0 10px 20px rgba(0,0,0,.3);
   }
+  .brand-logo { display: block; width: 64px; height: 64px; }
   .brand-title { margin: 0; font-size: 1.25rem; font-weight: 700; }
   .brand-sub { margin: 0; opacity: .85; font-size: .95rem; }
 

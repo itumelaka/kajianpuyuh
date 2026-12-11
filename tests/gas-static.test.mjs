@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { read } from './helpers.mjs';
 
 const GS = ['app/Code.gs', 'app/Config.gs'];
-const HTML = ['app/Index.html', 'app/Styles.html', 'app/Scripts.html'];
+const HTML = ['app/Index.html', 'app/Styles.html', 'app/Scripts.html', 'app/Logo.html'];
 const ALLOWED_SERVICES = new Set(['HtmlService', 'PropertiesService']);
 const KNOWN_SERVICES = /\b([A-Z][A-Za-z]*(App|Service))\b/g;
 
@@ -35,10 +35,19 @@ test('client code avoids unsafe DOM sinks and inline handlers', () => {
 
 test('unescaped scriptlets are used only for allowlisted includes', () => {
   const unescaped = [...read('app/Index.html').matchAll(/<\?!=\s*([\s\S]*?)\?>/g)].map((x) => x[1].trim());
-  for (const u of unescaped) assert.match(u, /^include_\('(Styles|Scripts)'\);?$/);
+  for (const u of unescaped) assert.match(u, /^include_\('(Styles|Scripts|Logo)'\);?$/);
 });
 
 test('reduced-motion is supported', () => {
   assert.match(read('app/Styles.html'), /prefers-reduced-motion:\s*reduce/);
   assert.match(read('app/Scripts.html'), /prefers-reduced-motion: reduce/);
+});
+
+test('embedded app logo matches the repository asset and is image-only', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = read('app/Logo.html').trim();
+  const m = html.match(/^<img class="brand-logo" src="data:image\/png;base64,([A-Za-z0-9+/=]+)" alt="[^"<>]+" width="64" height="64">$/);
+  assert.ok(m, 'Logo.html must be a single <img> with a PNG data URI');
+  const asset = readFileSync(new URL('../assets/images/logo-dvs.png', import.meta.url));
+  assert.ok(Buffer.from(m[1], 'base64').equals(asset), 'Logo.html is out of sync with assets/images/logo-dvs.png');
 });

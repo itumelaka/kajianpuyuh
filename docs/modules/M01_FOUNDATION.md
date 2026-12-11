@@ -29,7 +29,7 @@ Repository hygiene, environment separation, secret and dependency scanning, CI, 
 | CI on PR | Pass | `tests` and `secret-scan` jobs green |
 | Reviewer approval | **Pending** | PR review |
 
-Test run: 19/19 pass (`npm test`, Node 22).
+Test run: 24/24 pass (`npm test`, Node 22), including logo sync and landing page CSP/no-data checks.
 
 ## Platform limitations
 Apps Script HTML Service serves pages inside a Google sandbox iframe, so custom HTTP headers and a full CSP cannot be set. Mitigated by safe DOM APIs only, no third-party scripts and escaped template output.
