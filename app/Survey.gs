@@ -1,9 +1,9 @@
 /**
  * eSurvey Puyuh ITU — survey instrument and validation (M04).
  *
- * The instrument comes from PROVISIONAL_FIELDS_ (Setup.gs). Wording, units,
- * required status and the consent notice are PROVISIONAL and must be approved
- * by the research lead before real data collection (COLLECTION_OPEN).
+ * The instrument comes from SURVEY_FIELDS_ (Setup.gs). Approved for live
+ * collection by the owner on 2026-12-11; collection is switched on with the
+ * Script Property COLLECTION_OPEN=true.
  */
 
 var SECTIONS_ = [
@@ -15,7 +15,7 @@ var SECTIONS_ = [
   ['F', 'Ciri baka yang diingini / Desired breed traits']
 ];
 
-/** Malay translation of the PROVISIONAL English labels (translation only, not approved wording). */
+/** Malay labels for the survey fields. */
 var LABELS_MS_ = {
   A01: 'Nama pemilik', A02: 'Nama ladang', A03: 'Alamat ladang', A04: 'Pengkhususan penternakan', A05: 'Baka',
   A06: 'Pengalaman menternak', A07: 'Populasi semasa',
@@ -31,9 +31,9 @@ var LABELS_MS_ = {
   F07: 'Penambahbaikan/sokongan industri'
 };
 
-var CONSENT_VERSION_ = '0.1-draft';
+var CONSENT_VERSION_ = '1.0';
 
-/** DRAFT notice: purpose, voluntary participation, data use, access, contact. */
+/** Consent notice: purpose, voluntary participation, data use, access, contact. */
 var CONSENT_TEXT_ = [
   'Tujuan: kajian ini oleh Institut Teknologi Unggas (ITU), Jabatan Perkhidmatan Veterinar, mengumpul maklumat industri puyuh untuk tujuan penyelidikan.',
   'Penyertaan adalah sukarela. Anda boleh tidak menjawab mana-mana soalan atau berhenti pada bila-bila masa.',
@@ -46,12 +46,12 @@ var PARAGRAPH_MAX_ = 1500;
 var NUMBER_MAX_ = 10000000;
 var CAGE_ROWS_MAX_ = 10;
 var ANSWER_STATUSES_ = ['ANSWERED', 'NA', 'DECLINED', ''];
-/** Unit choices where the provisional instrument allows more than one. */
+/** Unit choices where the instrument allows more than one. */
 var UNIT_CHOICES_ = { A06: ['tahun', 'bulan'] };
 
 function fieldIndex_() {
   var idx = {};
-  PROVISIONAL_FIELDS_.forEach(function (f, i) {
+  SURVEY_FIELDS_.forEach(function (f, i) {
     idx[f[0]] = { id: f[0], section: f[1], label: f[2], type: f[3], unit: f[4], order: i + 1 };
   });
   return idx;
@@ -62,11 +62,11 @@ function getSurveyDefinition_(sessionId) {
   requireSession_(sessionId);
   return {
     formVersion: FORM_VERSION_,
-    approvalStatus: 'PROVISIONAL - NOT APPROVED',
+    approvalStatus: 'APPROVED',
     collectionOpen: collectionOpen_(),
     consent: { version: CONSENT_VERSION_, text: CONSENT_TEXT_ },
     sections: SECTIONS_.map(function (s) { return { id: s[0], title: s[1] }; }),
-    fields: PROVISIONAL_FIELDS_.map(function (f) {
+    fields: SURVEY_FIELDS_.map(function (f) {
       return { id: f[0], section: f[1], label: (LABELS_MS_[f[0]] || f[2]) + ' / ' + f[2], labelMs: LABELS_MS_[f[0]] || '', labelEn: f[2], type: f[3], unit: f[4], units: UNIT_CHOICES_[f[0]] || null };
     })
   };

@@ -525,7 +525,7 @@
       setView('Berjaya dihantar', [
         el('p', { text: 'Terima kasih. Rekod telah disimpan.' }),
         el('p', {}, ['ID rujukan: ', el('strong', { text: r.responseId })]),
-        r.status === 'TEST' ? el('p', { class: 'test-banner', text: 'Rekod ini ditanda UJIAN kerana soalan belum diluluskan.' }) : null,
+        r.status === 'TEST' ? el('p', { class: 'test-banner', text: 'Rekod ini ditanda UJIAN kerana pengumpulan data ditutup sementara.' }) : null,
         backBtn()
       ]);
     }).catch(function (e) {

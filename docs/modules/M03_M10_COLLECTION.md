@@ -13,7 +13,9 @@ Status: **SECURITY_TEST_PENDING** (unit tests pass; live dev deployment; reviewe
 ## Data-collection gate
 Until the research lead approves the questions and consent notice, every submission is stored with status `TEST` and the portal shows a test banner. After approval, the owner sets Script Property `COLLECTION_OPEN` to `true` (Apps Script editor only; not reachable from the web).
 
+## Approval
+- 2026-12-11: owner approved questions, consent notice and the whole system for live collection (GO).
+
 ## Pending
-- Research-lead approval of wording, units, required fields and consent text.
 - Correction workflow (`adminUpdateResponse`) and export/correction permission split: awaiting owner decision.
 - Reviewer approval.

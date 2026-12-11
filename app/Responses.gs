@@ -318,7 +318,7 @@ function adminGetResponse_(sessionId, responseId) {
   var r = readTable_('RESPONSES').rows.filter(function (x) { return x.response_id === responseId; })[0];
   if (!r) { throw apiError_('NOT_FOUND'); }
   var answers = {};
-  PROVISIONAL_FIELDS_.forEach(function (f) {
+  SURVEY_FIELDS_.forEach(function (f) {
     var st = r[f[0] + '__status'];
     if (!st) { return; }
     answers[f[0]] = { status: String(st), value: r[f[0]] === undefined ? '' : String(r[f[0]]), unit: String(r[f[0] + '__unit'] || '') };
@@ -385,7 +385,7 @@ function adminAnalytics_(sessionId, includeTest) {
     if (byMethod.hasOwnProperty(r.collection_method)) { byMethod[r.collection_method]++; }
   });
   var numeric = [], categorical = [];
-  PROVISIONAL_FIELDS_.forEach(function (f) {
+  SURVEY_FIELDS_.forEach(function (f) {
     var id = f[0];
     var answered = rows.filter(function (r) { return r[id + '__status'] === 'ANSWERED'; });
     var na = rows.filter(function (r) { return r[id + '__status'] === 'NA'; }).length;
@@ -454,7 +454,7 @@ function adminUpdateResponse_(sessionId, req) {
     var prev = {};
     var changes = { updated_at: now, revision: Number(row.revision) + 1 };
     var idx = fieldIndex_();
-    PROVISIONAL_FIELDS_.forEach(function (f) {
+    SURVEY_FIELDS_.forEach(function (f) {
       var id = f[0];
       if (idx[id].type === 'repeatable') { return; }
       [id, id + '__status', id + '__num', id + '__unit'].forEach(function (c) {
