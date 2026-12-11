@@ -4,10 +4,10 @@
  * doGet: status page only (no data).
  * doPost: JSON API used by the portal on GitHub Pages. Every protected
  * operation is authorised from a server-side session created only after a
- * verified Google ID token (see Auth.gs). Survey storage arrives in M05.
+ * verified Google ID token (see Auth.gs). Storage: Data.gs, Responses.gs.
  */
 
-var APP_VERSION = '0.2.0-m02';
+var APP_VERSION = '0.3.0-m10';
 
 /** Only these HTML partials may be included into the page. */
 var INCLUDABLE_ = ['Styles', 'Scripts', 'Logo'];
@@ -48,15 +48,33 @@ function getHealth() {
 
 // ------------------------------------------------------------------ JSON API
 
-var MAX_BODY_BYTES_ = 8192;
+var MAX_BODY_BYTES_ = 65536;
+
+/** Error codes that may be shown to the client; anything else is masked. */
+var CLIENT_ERRORS_ = ['UNAUTHENTICATED', 'FORBIDDEN', 'VALIDATION', 'CONFLICT', 'RATE_LIMITED', 'NOT_FOUND',
+  'CONSENT_REQUIRED', 'DUPLICATE_FARM', 'NOT_CONFIGURED'];
 
 /** Explicit allowlist: the client can reach nothing else. */
 var API_ACTIONS_ = {
   health: function () { return getHealth(); },
-  nonce: function () { return getLoginNonce(); },
+  nonce: function () { rateLimit_('nonce', 600, 60); return getLoginNonce(); },
   signIn: function (req) { return signIn(req.idToken); },
   session: function (req) { return getSession(req.sessionId); },
-  signOut: function (req) { return signOut(req.sessionId); }
+  signOut: function (req) { return signOut(req.sessionId); },
+  survey: function (req) { return getSurveyDefinition_(req.sessionId); },
+  saveDraft: function (req) { return saveDraft_(req.sessionId, req); },
+  listDrafts: function (req) { return listOwnDrafts_(req.sessionId); },
+  getDraft: function (req) { return getOwnDraft_(req.sessionId, req.draftId); },
+  deleteDraft: function (req) { return deleteOwnDraft_(req.sessionId, req.draftId); },
+  submit: function (req) { return submitResponse_(req.sessionId, req); },
+  myResponses: function (req) { return listOwnResponses_(req.sessionId); },
+  adminSearchFarms: function (req) { return adminSearchFarms_(req.sessionId, req.q); },
+  adminSubmitAssisted: function (req) { return adminSubmitAssisted_(req.sessionId, req); },
+  adminStats: function (req) { return adminStats_(req.sessionId); },
+  adminList: function (req) { return adminListResponses_(req.sessionId, req.page); },
+  adminGet: function (req) { return adminGetResponse_(req.sessionId, req.responseId); },
+  adminExport: function (req) { return adminExport_(req.sessionId, req.includeTest); },
+  ownerAudit: function (req) { return ownerAudit_(req.sessionId, req.page); }
 };
 
 function doPost(e) {
@@ -77,6 +95,13 @@ function handleApi_(e) {
     if (data && data.ok === false) { return data; }
     return { ok: true, data: data };
   } catch (err) {
+    var code = err && (err.apiCode || err.message);
+    if (CLIENT_ERRORS_.indexOf(code) !== -1) {
+      var out = { ok: false, code: code };
+      if (code === 'VALIDATION' && typeof err.field === 'string' && /^[A-Za-z0-9]{1,20}$/.test(err.field)) { out.field = err.field; }
+      if (code === 'DUPLICATE_FARM' && typeof err.farmId === 'string') { out.farmId = err.farmId; }
+      return out;
+    }
     return { ok: false, code: 'SERVER_ERROR' }; // no stack traces to clients
   }
 }

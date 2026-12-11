@@ -16,7 +16,7 @@ function makeToken(claims, { key = privateKey, kid = 'k1', alg = 'RS256' } = {})
   return input + '.' + sig;
 }
 
-function setup(extraProps = {}) {
+function setup(extraProps = {}, withDb = true) {
   const env = loadGas({
     props: {
       OAUTH_CLIENT_ID: CLIENT_ID,
@@ -25,6 +25,7 @@ function setup(extraProps = {}) {
     },
     jwks: JWKS,
   });
+  if (withDb) env.gas.setupSpreadsheet();
   const now = Math.floor(Date.now() / 1000);
   const claims = (nonce, over = {}) => ({
     iss: 'https://accounts.google.com', aud: CLIENT_ID, azp: CLIENT_ID, sub: '1234567890',

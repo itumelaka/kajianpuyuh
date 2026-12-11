@@ -17,3 +17,11 @@
     window.requestAnimationFrame(step);
   });
 })();
+
+// PWA: register the app-shell service worker (static files only).
+(function () {
+  'use strict';
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();

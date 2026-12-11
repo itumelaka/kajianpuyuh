@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Log masuk · eSurvey Puyuh ITU</title>
   <link rel="icon" href="assets/images/logo-dvs.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#123B78">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Langkau ke kandungan</a>
-  <div class="env-banner">Versi ujian · Bukan untuk pengumpulan data sebenar</div>
+  <div class="env-banner">Versi ujian · Soalan belum dimuktamadkan</div>
 
   <header class="hero">
     <div class="brand">
@@ -40,18 +43,16 @@
       </div>
     </section>
 
-    <section class="card card-3d" aria-labelledby="nextTitle">
-      <h2 id="nextTitle">Seterusnya</h2>
-      <p>Borang soal selidik (bahagian A–F) akan dibuka di sini selepas soalan diluluskan oleh pegawai penyelidik.</p>
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-num" data-roll="6" aria-hidden="true">6</span>
-          <span class="stat-label">Bahagian soal selidik</span>
-          <span class="sr-only">6 bahagian soal selidik</span>
-        </div>
+    <section class="card card-3d app-card" id="app" aria-labelledby="appTitle" hidden>
+      <h2 id="appTitle">Menu</h2>
+      <p class="test-banner" id="testBanner" hidden>Mod ujian: soalan belum diluluskan. Semua hantaran ditanda UJIAN dan tidak dikira sebagai data kajian.</p>
+      <div class="status" role="status" aria-live="polite">
+        <span class="loader" id="appLoader" hidden aria-hidden="true"></span>
+        <span id="appStatus"></span>
       </div>
-      <p><a class="link" href="./">← Kembali ke laman utama</a></p>
+      <div id="view"></div>
     </section>
+    <p class="back"><a class="link link-light" href="./">← Kembali ke laman utama</a></p>
   </main>
 
   <script src="config.js"></script>
