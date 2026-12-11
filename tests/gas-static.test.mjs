@@ -2,10 +2,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { read } from './helpers.mjs';
 
-const GS = ['app/Code.gs', 'app/Config.gs'];
+const GS = ['app/Code.gs', 'app/Config.gs', 'app/Auth.gs', 'app/Setup.gs'];
 const HTML = ['app/Index.html', 'app/Styles.html', 'app/Scripts.html', 'app/Logo.html'];
-const ALLOWED_SERVICES = new Set(['HtmlService', 'PropertiesService']);
+const ALLOWED_SERVICES = new Set(['HtmlService', 'PropertiesService', 'CacheService', 'LockService', 'UrlFetchApp', 'SpreadsheetApp']);
 const KNOWN_SERVICES = /\b([A-Z][A-Za-z]*(App|Service))\b/g;
+
+test('UrlFetchApp is used only for Google signing keys', () => {
+  for (const f of GS) {
+    const src = read(f);
+    const fetches = [...src.matchAll(/UrlFetchApp\.fetch\(([^,)]+)/g)].map((x) => x[1].trim());
+    for (const target of fetches) assert.equal(target, 'GOOGLE_JWKS_URL_', `${f} fetches ${target}`);
+  }
+  assert.match(read('app/Auth.gs'), /GOOGLE_JWKS_URL_ = 'https:\/\/www\.googleapis\.com\/oauth2\/v3\/certs'/);
+});
 
 test('server code uses only allowlisted Apps Script services', () => {
   for (const f of GS) {
@@ -28,7 +37,8 @@ test('client code avoids unsafe DOM sinks and inline handlers', () => {
     assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, f);
     assert.doesNotMatch(src, /\beval\s*\(|new Function\s*\(|setTimeout\s*\(\s*['"]/, f);
     assert.doesNotMatch(src, /<[^>]+\son[a-z]+\s*=/i, `${f}: inline event handler`);
-    assert.doesNotMatch(src, /<script[^>]+src=/i, `${f}: external script`);
+    const srcs = [...src.matchAll(/<script[^>]+src="([^"]+)"/gi)].map((x) => x[1]);
+    for (const s of srcs) assert.equal(s, 'https://accounts.google.com/gsi/client', `${f}: unexpected external script ${s}`);
     assert.doesNotMatch(src, /localStorage|sessionStorage/, `${f}: browser storage`);
   }
 });

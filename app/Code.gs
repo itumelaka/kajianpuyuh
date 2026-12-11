@@ -1,12 +1,11 @@
 /**
- * eSurvey Puyuh ITU — web app entry point (M01 System Foundation).
+ * eSurvey Puyuh ITU — web app entry point.
  *
- * M01 scope: application shell only. No authentication, no data storage and
- * no access to spreadsheets. Those arrive in M02 (auth) and M05 (storage)
- * after their own security gates.
+ * M01: application shell. M02: Google Sign-In (see Auth.gs).
+ * Survey storage arrives in M05 after its own security gate.
  */
 
-var APP_VERSION = '0.1.0-m01';
+var APP_VERSION = '0.2.0-m02';
 
 /** Only these HTML partials may be included into the page. */
 var INCLUDABLE_ = ['Styles', 'Scripts', 'Logo'];
@@ -16,6 +15,8 @@ function doGet() {
   var template = HtmlService.createTemplateFromFile('Index');
   template.env = config.env;
   template.version = APP_VERSION;
+  // OAuth client IDs are public identifiers, not secrets.
+  template.clientId = PropertiesService.getScriptProperties().getProperty('OAUTH_CLIENT_ID') || '';
   return template.evaluate()
     .setTitle('eSurvey Puyuh ITU')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
