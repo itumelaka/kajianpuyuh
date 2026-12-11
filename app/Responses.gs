@@ -323,14 +323,14 @@ function adminGetResponse_(sessionId, responseId) {
     if (!st) { return; }
     answers[f[0]] = { status: String(st), value: r[f[0]] === undefined ? '' : String(r[f[0]]), unit: String(r[f[0] + '__unit'] || '') };
   });
-  var cages = readTable_('CAGE_DIMENSIONS').rows.filter(function (c) { return c.response_id === responseId; })
+  var cages = readTable_('CAGE_DIMENSIONS').rows.filter(function (c) { return c.response_id === responseId && c.status !== 'REPLACED'; })
     .map(function (c) { return { type: String(c.cage_type), length: c.length_cm, width: c.width_cm, height: c.height_cm }; });
   if (cages.length) { answers.B04 = { status: 'ANSWERED', rows: cages }; }
   audit_(user, 'VIEW_RESPONSE', responseId, 'OK');
   return {
     responseId: r.response_id, status: r.status, method: r.collection_method, submittedAt: ts_(r.submitted_at),
     respondentName: String(r.respondent_name), visitDate: dateOnly_(r.visit_date), formVersion: String(r.form_version),
-    officerNotes: String(r.officer_notes || ''), answers: answers
+    officerNotes: String(r.officer_notes || ''), revision: Number(r.revision) || 1, answers: answers
   };
 }
 
@@ -347,7 +347,7 @@ function adminExport_(sessionId, includeTest) {
 }
 
 function csvCell_(v) {
-  var s = v === null || v === undefined ? '' : (v instanceof Date ? v.toISOString() : String(v));
+  var s = v === null || v === undefined ? '' : (isDate_(v) ? v.toISOString() : String(v));
   if (/^[=+\-@\t\r]/.test(s)) { s = "'" + s; }
   return '"' + s.replace(/"/g, '""') + '"';
 }
@@ -364,4 +364,132 @@ function ownerAudit_(sessionId, page) {
         action: String(r.action), record: String(r.record_id), result: String(r.result) };
     })
   };
+}
+
+// ----------------------------------------------------------- M09 analytics
+
+/**
+ * Aggregate statistics only (no individual identities): counts by method,
+ * status and day, numeric summaries per number field and the most frequent
+ * values of short text fields. TEST records are excluded unless asked for.
+ */
+function adminAnalytics_(sessionId, includeTest) {
+  var user = requireSession_(sessionId, ELEVATED_);
+  rateLimit_('analytics:' + user.uid, 30, 600);
+  var rows = readTable_('RESPONSES').rows.filter(function (r) { return includeTest === true || r.status === 'SUBMITTED'; });
+  var byDay = {}, byMethod = { SELF: 0, ASSISTED: 0 };
+  rows.forEach(function (r) {
+    var d = ts_(r.submitted_at);
+    var day = d ? Utilities.formatDate(new Date(d), DATA_TZ_, 'yyyy-MM-dd') : '';
+    if (day) { byDay[day] = (byDay[day] || 0) + 1; }
+    if (byMethod.hasOwnProperty(r.collection_method)) { byMethod[r.collection_method]++; }
+  });
+  var numeric = [], categorical = [];
+  PROVISIONAL_FIELDS_.forEach(function (f) {
+    var id = f[0];
+    var answered = rows.filter(function (r) { return r[id + '__status'] === 'ANSWERED'; });
+    var na = rows.filter(function (r) { return r[id + '__status'] === 'NA'; }).length;
+    var declined = rows.filter(function (r) { return r[id + '__status'] === 'DECLINED'; }).length;
+    if (f[3] === 'number') {
+      var groups = {};
+      answered.forEach(function (r) {
+        var n = Number(r[id + '__num']);
+        if (!isFinite(n)) { return; }
+        var u = String(r[id + '__unit'] || f[4]);
+        (groups[u] = groups[u] || []).push(n);
+      });
+      Object.keys(groups).forEach(function (u) {
+        numeric.push(summarise_(id, u, groups[u], na, declined));
+      });
+      if (!Object.keys(groups).length) { numeric.push(summarise_(id, f[4], [], na, declined)); }
+    } else if (f[3] === 'text') {
+      var counts = {};
+      answered.forEach(function (r) {
+        var k = norm_(r[id]);
+        if (k) { counts[k] = (counts[k] || 0) + 1; }
+      });
+      var top = Object.keys(counts).map(function (k) { return { value: k, count: counts[k] }; })
+        .sort(function (a, b) { return b.count - a.count; }).slice(0, 10);
+      categorical.push({ id: id, n: answered.length, na: na, declined: declined, top: top });
+    }
+  });
+  audit_(user, 'ANALYTICS', '', 'OK:' + rows.length);
+  return {
+    generatedAt: isoNow_(), includeTest: includeTest === true, total: rows.length, byMethod: byMethod,
+    byDay: Object.keys(byDay).sort().map(function (d) { return { day: d, count: byDay[d] }; }),
+    numeric: numeric, categorical: categorical, formVersion: FORM_VERSION_
+  };
+}
+
+function summarise_(id, unit, xs, na, declined) {
+  var s = xs.slice().sort(function (a, b) { return a - b; });
+  var n = s.length;
+  var r3 = function (v) { return Math.round(v * 1000) / 1000; };
+  if (!n) { return { id: id, unit: unit, n: 0, na: na, declined: declined }; }
+  var sum = s.reduce(function (a, b) { return a + b; }, 0);
+  var mean = sum / n;
+  var med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  var sd = n > 1 ? Math.sqrt(s.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / (n - 1)) : 0;
+  return { id: id, unit: unit, n: n, na: na, declined: declined, mean: r3(mean), median: r3(med), sd: r3(sd), min: s[0], max: s[n - 1] };
+}
+
+// --------------------------------------------------------- audited corrections
+
+/**
+ * Admin correction of a submitted record. The previous answers are kept in
+ * the REVISIONS tab; the record's revision must match (no lost updates).
+ */
+function adminUpdateResponse_(sessionId, req) {
+  var user = requireSession_(sessionId, ELEVATED_);
+  rateLimit_('update:' + user.uid, 30, 600);
+  var answers = validateAnswers_(req.answers);
+  if (typeof req.responseId !== 'string' || !/^R-[0-9a-f-]{36}$/.test(req.responseId)) { throw apiError_('NOT_FOUND'); }
+  var reason = checkText_(req.reason, TEXT_MAX_, 'reason', false);
+  return withLock_(function () {
+    var t = readTable_('RESPONSES');
+    var row = t.rows.filter(function (r) { return r.response_id === req.responseId; })[0];
+    if (!row) { throw apiError_('NOT_FOUND'); }
+    if (Number(row.revision) !== Number(req.revision)) { throw apiError_('CONFLICT'); }
+    var now = isoNow_();
+    var prev = {};
+    var changes = { updated_at: now, revision: Number(row.revision) + 1 };
+    var idx = fieldIndex_();
+    PROVISIONAL_FIELDS_.forEach(function (f) {
+      var id = f[0];
+      if (idx[id].type === 'repeatable') { return; }
+      [id, id + '__status', id + '__num', id + '__unit'].forEach(function (c) {
+        if (t.headers.indexOf(c) !== -1) { prev[c] = isDate_(row[c]) ? ts_(row[c]) : row[c]; changes[c] = ''; }
+      });
+      var a = answers[id];
+      if (!a) { return; }
+      changes[id + '__status'] = a.status;
+      if (a.status !== 'ANSWERED') { return; }
+      changes[id] = a.value;
+      if (idx[id].type === 'number') { changes[id + '__num'] = Number(a.value); changes[id + '__unit'] = a.unit; }
+    });
+    updateObject_(t, row, changes);
+    if (answers.B04) {
+      var cages = readTable_('CAGE_DIMENSIONS');
+      cages.rows.filter(function (c) { return c.response_id === row.response_id && c.status !== 'REPLACED'; })
+        .forEach(function (c) { updateObject_(cages, c, { status: 'REPLACED' }); });
+      (answers.B04.rows || []).forEach(function (r) {
+        appendObject_('CAGE_DIMENSIONS', { child_id: newId_('C'), response_id: row.response_id, cage_type: r.type,
+          length_cm: r.length, width_cm: r.width, height_cm: r.height, raw_text: '', status: 'ANSWERED' });
+      });
+    }
+    revisionsSheet_().appendRow([newId_('H'), row.response_id, Number(row.revision), now, user.uid, safeCell_(reason), safeCell_(JSON.stringify(prev))]);
+    audit_(user, 'CORRECT_RESPONSE', row.response_id, 'OK:rev' + changes.revision);
+    return { responseId: row.response_id, revision: changes.revision, updatedAt: now };
+  });
+}
+
+function revisionsSheet_() {
+  var ss = db_();
+  var sh = ss.getSheetByName('REVISIONS');
+  if (!sh) {
+    sh = ss.insertSheet('REVISIONS');
+    sh.getRange(1, 1, 1, 7).setValues([['revision_id', 'response_id', 'previous_revision', 'changed_at', 'changed_by', 'reason', 'previous_values_json']]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
 }

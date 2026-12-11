@@ -252,3 +252,43 @@ test('every provisional question has a Malay translation alongside the English l
     assert.equal(f.label, f.labelMs + ' / ' + f.labelEn);
   }
 });
+
+test('analytics: aggregates only, TEST excluded by default, unit-grouped numeric summaries', () => {
+  const t = env({ COLLECTION_OPEN: 'true' });
+  const a = t.login('a1', 'admin');
+  const vals = ['100', '200', '600'];
+  vals.forEach((v, i) => {
+    const s = t.login('r' + i, 'respondent');
+    t.api({ action: 'submit', sessionId: s, answers: { ...answers, A07: { status: 'ANSWERED', value: v }, A05: { status: 'ANSWERED', value: i ? 'Jepun' : 'jepun ' } }, idempotencyKey: randomUUID(), ...CONSENT });
+  });
+  const res = t.api({ action: 'adminAnalytics', sessionId: a }).data;
+  assert.equal(res.total, 3);
+  const a07 = res.numeric.find((x) => x.id === 'A07');
+  assert.deepEqual([a07.n, a07.mean, a07.median, a07.min, a07.max], [3, 300, 200, 100, 600]);
+  assert.equal(res.categorical.find((x) => x.id === 'A05').top[0].count, 3);
+  assert.equal(res.byMethod.SELF, 3);
+  assert.doesNotMatch(JSON.stringify(res), /Penternak Ujian|example\.test/, 'no identities in analytics');
+  assert.equal(t.api({ action: 'adminAnalytics', sessionId: t.login('rx', 'respondent') }).code, 'FORBIDDEN');
+});
+
+test('corrections: admin only, revision-checked, previous values kept, audited', () => {
+  const t = env();
+  const a = t.login('a1', 'admin');
+  const r = t.api({ action: 'submit', sessionId: t.login('r1', 'respondent'), answers, idempotencyKey: randomUUID(), ...CONSENT }).data;
+  const upd = { action: 'adminUpdate', sessionId: a, responseId: r.responseId, revision: 1, reason: 'Salah taip', answers: { ...answers, A07: { status: 'ANSWERED', value: '1300' } } };
+  assert.equal(t.api({ ...upd, sessionId: t.login('r2', 'respondent') }).code, 'FORBIDDEN');
+  assert.equal(t.api({ ...upd, reason: '' }).code, 'VALIDATION');
+  const ok = t.api(upd);
+  assert.equal(ok.data.revision, 2);
+  assert.equal(t.api(upd).code, 'CONFLICT');
+  const rec = t.api({ action: 'adminGet', sessionId: a, responseId: r.responseId }).data;
+  assert.equal(rec.answers.A07.value, '1300');
+  assert.equal(rec.answers.B04.rows.length, 1);
+  assert.equal(rec.revision, 2);
+  const row = t.table('RESPONSES')[0];
+  assert.match(String(row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at), /^\d{4}-\d{2}-\d{2}T/);
+  const hist = t.table('REVISIONS');
+  assert.equal(hist.length, 1);
+  assert.match(hist[0].previous_values_json, /"A07":"1200"/);
+  assert.ok(t.table('AUDIT_LOG').some((e) => e.action === 'CORRECT_RESPONSE'));
+});

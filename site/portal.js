@@ -236,13 +236,15 @@
       revision: draft ? draft.revision : null,
       step: 0,
       idem: uuid(),
-      consent: false
+      consent: false,
+      responseId: draft && draft.responseId,
+      reason: ''
     };
     renderStep();
   }
 
   function steps() {
-    var s = ['consent'];
+    var s = form.method === 'EDIT' ? [] : ['consent'];
     if (form.method === 'ASSISTED') { s.push('visit'); }
     survey.sections.forEach(function (x) { s.push('sec:' + x.id); });
     s.push('review');
@@ -269,7 +271,7 @@
     return el('div', { class: 'row' }, [
       form.step > 0 ? el('button', { type: 'button', class: 'btn btn-ghost', text: '← Kembali', onclick: function () { go(-1); } }) : null,
       form.step < all.length - 1 && canNext !== false ? el('button', { type: 'button', class: 'btn', text: 'Seterusnya →', onclick: function () { go(1); } }) : null,
-      all[form.step] !== 'consent' ? el('button', { type: 'button', class: 'btn btn-secondary', text: 'Simpan draf', onclick: function () { saveDraft(true); } }) : null,
+      all[form.step] !== 'consent' && form.method !== 'EDIT' ? el('button', { type: 'button', class: 'btn btn-secondary', text: 'Simpan draf', onclick: function () { saveDraft(true); } }) : null,
       el('button', { type: 'button', class: 'btn btn-ghost', text: 'Keluar', onclick: showHome })
     ]);
   }
@@ -282,14 +284,14 @@
       if (!m.respondentName || !m.visitDate) { say('Isi nama responden dan tarikh lawatan.', true); return; }
     }
     form.step = Math.max(0, Math.min(steps().length - 1, form.step + delta));
-    if (cur.indexOf('sec:') === 0 && delta > 0) { saveDraft(false); }
+    if (cur.indexOf('sec:') === 0 && delta > 0 && form.method !== 'EDIT') { saveDraft(false); }
     renderStep();
   }
 
   function renderStep() {
     say('');
     var s = steps()[form.step];
-    var label = form.method === 'ASSISTED' ? 'Lawatan ladang' : 'Borang kajian';
+    var label = form.method === 'ASSISTED' ? 'Lawatan ladang' : form.method === 'EDIT' ? 'Pembetulan rekod' : 'Borang kajian';
     if (s === 'consent') { return renderConsent(label); }
     if (s === 'visit') { return renderVisit(label); }
     if (s === 'review') { return renderReview(label); }
@@ -497,8 +499,10 @@
       dl.appendChild(el('dt', { text: f.id + '. ' + f.label }));
       dl.appendChild(el('dd', { text: txt }));
     });
-    var submitBtn = el('button', { type: 'button', class: 'btn', text: 'Hantar', onclick: function () { submit(submitBtn); } });
-    setView(label + ' · Semakan', [progressBar(), el('p', { text: 'Semak jawapan sebelum menghantar.' }), dl,
+    var submitBtn = el('button', { type: 'button', class: 'btn', text: form.method === 'EDIT' ? 'Simpan pembetulan' : 'Hantar', onclick: function () { submit(submitBtn); } });
+    var reasonBox = form.method === 'EDIT' ? el('div', { class: 'field' }, [el('label', { for: 'reason', text: 'Sebab pembetulan (wajib)' }),
+      textInput('reason', form.reason, function (v) { form.reason = v; }, 'text', { maxlength: 200 })]) : null;
+    setView(label + ' · Semakan', [progressBar(), el('p', { text: 'Semak jawapan sebelum menghantar.' }), dl, reasonBox,
       el('div', { class: 'row' }, [el('button', { type: 'button', class: 'btn btn-ghost', text: '← Kembali', onclick: function () { go(-1); } }), submitBtn,
         el('button', { type: 'button', class: 'btn btn-secondary', text: 'Simpan draf', onclick: function () { saveDraft(true); } })])]);
     setProgressWidth(byId('view'));
@@ -510,7 +514,13 @@
     if (form.draftId) { params.draftId = form.draftId; }
     var action = 'submit';
     if (form.method === 'ASSISTED') { action = 'adminSubmitAssisted'; params.meta = cleanMeta(); }
+    if (form.method === 'EDIT') {
+      action = 'adminUpdate';
+      params = { answers: cleanAnswers(), responseId: form.responseId, revision: form.revision, reason: (form.reason || '').trim() };
+      if (!params.reason) { btn.disabled = false; say('Sila isi sebab pembetulan.', true); return; }
+    }
     call(action, params, 'Menghantar…').then(function (r) {
+      if (form.method === 'EDIT') { var rid = form.responseId; form = null; say('Pembetulan disimpan.'); viewRecord(rid); return; }
       form = null;
       setView('Berjaya dihantar', [
         el('p', { text: 'Terima kasih. Rekod telah disimpan.' }),
@@ -604,7 +614,8 @@
       setView('Papan pemuka', [stats,
         el('div', { class: 'row' }, [
           el('button', { type: 'button', class: 'btn', text: 'Muat turun CSV (dihantar)', onclick: function () { exportCsv(false); } }),
-          el('button', { type: 'button', class: 'btn btn-secondary', text: 'Muat turun CSV (termasuk ujian)', onclick: function () { exportCsv(true); } })
+          el('button', { type: 'button', class: 'btn btn-secondary', text: 'Muat turun CSV (termasuk ujian)', onclick: function () { exportCsv(true); } }),
+          el('button', { type: 'button', class: 'btn', text: 'Statistik, carta & laporan PDF', onclick: function () { showReport(!s.collectionOpen); } })
         ]),
         el('h3', { text: 'Rekod terkini' }), listBox, backBtn()]);
       nums.forEach(function (p) { roll(p[0], p[1]); });
@@ -648,7 +659,12 @@
         dl.appendChild(el('dt', { text: f.id + '. ' + f.label }));
         dl.appendChild(el('dd', { text: txt }));
       });
-      setView('Rekod', [dl, el('button', { type: 'button', class: 'btn btn-ghost', text: '← Papan pemuka', onclick: showDashboard })]);
+      setView('Rekod', [dl, el('div', { class: 'row' }, [
+        el('button', { type: 'button', class: 'btn btn-secondary', text: 'Betulkan rekod', onclick: function () {
+          startForm('EDIT', { answers: JSON.parse(JSON.stringify(r.answers)), responseId: r.responseId, revision: r.revision });
+          form.consent = true;
+        } }),
+        el('button', { type: 'button', class: 'btn btn-ghost', text: '← Papan pemuka', onclick: showDashboard })])]);
     }).catch(function (e) { say(errText(e), true); });
   }
 
@@ -662,6 +678,100 @@
       a.remove();
       window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
       say(res.rows + ' rekod dieksport.');
+    }).catch(function (e) { say(errText(e), true); });
+  }
+
+  // ------------------------------------------------- M09 statistics & report
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, children) {
+    var n = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+    (children || []).forEach(function (c) { if (c) { n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); } });
+    return n;
+  }
+
+  /** Horizontal bar chart; text via textContent only. */
+  function hbar(items, title) {
+    var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
+    var rowH = 30, labelW = 190, w = 640, h = items.length * rowH + 10;
+    var colors = ['#123B78', '#C82032', '#F8C542'];
+    var g = items.map(function (it, i) {
+      var bw = Math.max(2, (w - labelW - 60) * it.value / max);
+      return svg('g', {}, [
+        svg('text', { x: labelW - 8, y: i * rowH + 20, 'text-anchor': 'end', 'font-size': 13, fill: '#0B1F3F' }, [String(it.label).slice(0, 28)]),
+        svg('rect', { x: labelW, y: i * rowH + 6, width: bw, height: 20, rx: 4, fill: colors[i % 3] }),
+        svg('text', { x: labelW + bw + 6, y: i * rowH + 21, 'font-size': 13, 'font-weight': 700, fill: '#0B1F3F' }, [String(it.value)])
+      ]);
+    });
+    return el('figure', { class: 'chart' }, [el('figcaption', { text: title }),
+      svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: '100%', role: 'img', 'aria-label': title }, g)]);
+  }
+
+  /** Vertical bars per day. */
+  function vbar(items, title) {
+    var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
+    var w = 640, h = 220, pad = 30, n = Math.max(items.length, 1), bw = Math.min(40, (w - pad * 2) / n - 4);
+    var g = [svg('line', { x1: pad, y1: h - pad, x2: w - 10, y2: h - pad, stroke: '#9aa8c0' })];
+    items.forEach(function (it, i) {
+      var bh = (h - pad * 2) * it.value / max, x = pad + i * ((w - pad * 2) / n) + 2;
+      g.push(svg('rect', { x: x, y: h - pad - bh, width: bw, height: bh, rx: 3, fill: i % 2 ? '#C82032' : '#123B78' }));
+      g.push(svg('text', { x: x + bw / 2, y: h - pad - bh - 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#0B1F3F' }, [String(it.value)]));
+      if (n <= 14 || i % Math.ceil(n / 14) === 0) {
+        g.push(svg('text', { x: x + bw / 2, y: h - 10, 'text-anchor': 'middle', 'font-size': 10, fill: '#0B1F3F' }, [it.label.slice(5)]));
+      }
+    });
+    return el('figure', { class: 'chart' }, [el('figcaption', { text: title }),
+      svg('svg', { viewBox: '0 0 ' + w + ' ' + h, width: '100%', role: 'img', 'aria-label': title }, g)]);
+  }
+
+  function fieldLabel(id) {
+    var f = survey.fields.filter(function (x) { return x.id === id; })[0];
+    return f ? id + '. ' + (f.labelMs || f.label) : id;
+  }
+
+  function showReport(includeTest) {
+    call('adminAnalytics', { includeTest: includeTest }, 'Mengira statistik…').then(function (a) {
+      var toggle = el('input', { type: 'checkbox', id: 'incTest' });
+      toggle.checked = a.includeTest;
+      toggle.addEventListener('change', function () { showReport(toggle.checked); });
+      var nums = [];
+      var cards = el('div', { class: 'stats' }, [['Jumlah rekod', a.total], ['Isi sendiri', a.byMethod.SELF], ['Dibantu pegawai', a.byMethod.ASSISTED]].map(function (c) {
+        var n = el('span', { class: 'stat-num', text: String(c[1]) });
+        nums.push([n, c[1]]);
+        return el('div', { class: 'stat' }, [n, el('span', { class: 'stat-label', text: c[0] })]);
+      }));
+      var numTable = el('table', { class: 'audit stats-table' }, [
+        el('thead', {}, [el('tr', {}, ['Soalan', 'Unit', 'n', 'Purata', 'Median', 'SP', 'Min', 'Maks', 'T/B', 'Enggan'].map(function (h) { return el('th', { text: h }); }))]),
+        el('tbody', {}, a.numeric.map(function (x) {
+          return el('tr', {}, [fieldLabel(x.id), x.unit, x.n, x.n ? x.mean : '—', x.n ? x.median : '—', x.n ? x.sd : '—', x.n ? x.min : '—', x.n ? x.max : '—', x.na, x.declined]
+            .map(function (v) { return el('td', { text: String(v) }); }));
+        }))
+      ]);
+      var cats = a.categorical.filter(function (c) { return c.top.length; }).map(function (c) {
+        return hbar(c.top.map(function (t) { return { label: t.value, value: t.count }; }), fieldLabel(c.id) + ' (n=' + c.n + ')');
+      });
+      var report = el('div', { class: 'report', id: 'report' }, [
+        el('div', { class: 'report-head' }, [
+          el('img', { src: 'assets/images/logo-dvs.png', alt: 'Logo JPV', width: 56, height: 56 }),
+          el('div', {}, [el('h3', { text: 'Laporan Statistik eSurvey Puyuh ITU' }),
+            el('p', { class: 'meta', text: 'Dijana ' + fmt(a.generatedAt) + ' · Versi borang ' + a.formVersion + (a.includeTest ? ' · TERMASUK rekod ujian' : '') })])
+        ]),
+        cards,
+        a.total ? hbar([{ label: 'Isi sendiri', value: a.byMethod.SELF }, { label: 'Dibantu pegawai', value: a.byMethod.ASSISTED }], 'Kaedah pengumpulan') : el('p', { text: 'Tiada rekod untuk dilaporkan.' }),
+        a.byDay.length ? vbar(a.byDay.map(function (d) { return { label: d.day, value: d.count }; }), 'Hantaran mengikut hari') : null,
+        el('h4', { text: 'Ringkasan soalan nombor' }), el('div', { class: 'table-wrap' }, [numTable]),
+        cats.length ? el('h4', { text: 'Jawapan teks paling kerap' }) : null
+      ].concat(cats));
+      setView('Statistik & laporan', [
+        el('div', { class: 'row no-print' }, [
+          el('label', { for: 'incTest' }, [toggle, ' Termasuk rekod ujian']),
+          el('button', { type: 'button', class: 'btn', text: 'Cetak / Simpan PDF', onclick: function () { window.print(); } }),
+          el('button', { type: 'button', class: 'btn btn-ghost', text: '← Papan pemuka', onclick: showDashboard })
+        ]),
+        report
+      ]);
+      nums.forEach(function (p) { roll(p[0], p[1]); });
     }).catch(function (e) { say(errText(e), true); });
   }
 
