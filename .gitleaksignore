@@ -1,0 +1,3 @@
+# Reviewed false positive: prose "malicious/compromised accounts" in the public threat-model list (not a credential).
+f67d6cfb14e598774fbc6c40b4d2bf65786fe464:docs/MASTER_HANDOVER.md:generic-api-key:118
+docs/MASTER_HANDOVER.md:generic-api-key:118

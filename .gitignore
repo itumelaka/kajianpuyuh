@@ -1,0 +1,41 @@
+# --- Secrets and credentials (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+client_secret*.json
+service-account*.json
+token*.json
+
+# --- clasp / Apps Script local config (holds script IDs, per environment) ---
+.clasp.json
+.clasp.*.json
+.clasprc.json
+
+# --- Research data, exports and logs (never in public repo) ---
+data/
+exports/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.ods
+*.log
+logs/
+
+# --- Private documents ---
+private/
+*PRIVATE*
+ITU_KAJIAN_PUYUH_MASTER_HANDOVER*.md
+security-findings/
+
+# --- Tooling ---
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

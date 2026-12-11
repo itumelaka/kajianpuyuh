@@ -1,0 +1,11 @@
+{
+  "name": "kajianpuyuh",
+  "private": true,
+  "description": "eSurvey Puyuh ITU",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

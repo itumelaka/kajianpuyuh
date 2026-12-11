@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ms">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <?!= include_('Styles'); ?>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Langkau ke kandungan</a>
+
+    <div class="env-banner" id="envBanner" data-env="<?= env ?>">
+      Persekitaran: <strong><?= env ?></strong> · Bukan untuk pengumpulan data sebenar
+    </div>
+
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">ITU</span>
+        <div>
+          <p class="brand-title">eSurvey Puyuh ITU</p>
+          <p class="brand-sub">Institut Teknologi Unggas</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="stage">
+      <section class="card card-3d" aria-labelledby="introTitle">
+        <h1 id="introTitle">Sistem dalam pembangunan</h1>
+        <p>
+          Ini ialah kerangka asas aplikasi (M01). Soal selidik, log masuk Google
+          dan penyimpanan data belum diaktifkan.
+        </p>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-num" data-roll="1" aria-hidden="true">0</span>
+            <span class="stat-label">Modul semasa (M01)</span>
+            <span class="sr-only">Modul semasa: 1</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-roll="11" aria-hidden="true">0</span>
+            <span class="stat-label">Modul dalam pelan</span>
+            <span class="sr-only">Modul dalam pelan: 11</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-3d" aria-labelledby="statusTitle">
+        <h2 id="statusTitle">Status pelayan</h2>
+        <div class="status" role="status" aria-live="polite">
+          <span class="loader" id="loader" hidden aria-hidden="true"></span>
+          <span id="statusText">Belum disemak.</span>
+        </div>
+        <button type="button" class="btn" id="retryBtn" hidden>Cuba lagi</button>
+        <p class="meta">Versi <?= version ?></p>
+      </section>
+    </main>
+
+    <?!= include_('Scripts'); ?>
+  </body>
+</html>
