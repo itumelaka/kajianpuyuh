@@ -1,6 +1,6 @@
 # M02 — Google Authentication
 
-Status: **SECURITY_TEST_PENDING** (automated security tests pass; live sign-in test pending until the portal is published on GitHub Pages; reviewer approval pending).
+Status: **SECURITY_TEST_PENDING** (automated tests pass; live sign-in with a government Workspace account passed on 2026-12-11; Gmail-account live test and reviewer approval pending).
 
 ## Decision (approved by project owner, 2026-12-11)
 Google Identity Services cannot run inside the Apps Script page: Google rejects `*.googleusercontent.com` (the HTML Service origin) as an authorised JavaScript origin ("uses a forbidden domain"). Chosen architecture:
@@ -29,11 +29,12 @@ Rejected: "execute as user accessing" — every farmer would see an unverified-a
 | Sign-out revokes; bogus or tampered sessions rejected; role guard | Pass (unit) |
 | API: malformed, oversized, unknown and prototype-name actions; masked internal errors | Pass (unit) |
 | Mutation checks (remove aud check, nonce, signature, email_verified, hd rule) | Each caught |
-| Live sign-in with a real Google account via portal | **Pending** (needs Pages publish) |
-| Gmail + government Workspace account test | **Pending** |
+| Live API (dev deployment): health, nonce, unknown/private action, bad JSON, forged token, bogus session | Pass (2026-12-11) |
+| Live sign-in via Pages portal, government Workspace account (not allowlisted) | Pass: session issued, role defaulted to respondent (2026-12-11) |
+| Live sign-in with a Gmail account / allowlisted admin | **Pending** |
 
 ## Residual risks / follow-ups
 - Public API transport: abuse limited by Apps Script quotas only; add per-session rate limits in M05.
-- OAuth consent screen is in Testing mode (test users only) until published.
+- OAuth consent screen is in Testing mode. Basic-profile Sign-In still works for non-test users, so access control relies on the in-app role allowlist (verified live).
 - `spreadsheets` scope covers all of the owner's sheets; use a dedicated owner account for production.
 - Bind admin identities to Google `sub` at onboarding (M03).
