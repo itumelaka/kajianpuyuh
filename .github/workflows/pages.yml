@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p _site/assets/images
           mkdir -p _site/icons
-          cp site/index.html site/portal.html site/style.css site/main.js site/portal.js site/sw.js site/manifest.webmanifest _site/
+          cp site/index.html site/portal.html site/style.css site/main.js site/portal.js site/sw.js site/manifest.webmanifest site/privasi.html _site/
           cp site/icons/*.png _site/icons/
           cp assets/images/logo-dvs.png _site/assets/images/
           # Public config from repository variables, validated against strict patterns.
