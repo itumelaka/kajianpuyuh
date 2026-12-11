@@ -243,3 +243,12 @@ test('storage errors are masked and unconfigured storage fails closed', () => {
   const res = JSON.parse(t.gas.doPost({ postData: { contents: JSON.stringify({ action: 'myResponses', sessionId: id }) } }).text);
   assert.deepEqual(res, { ok: false, code: 'NOT_CONFIGURED' });
 });
+
+test('every provisional question has a Malay translation alongside the English label', () => {
+  const t = env();
+  const res = t.api({ action: 'survey', sessionId: t.login('r1', 'respondent') });
+  for (const f of res.data.fields) {
+    assert.ok(f.labelMs && f.labelEn, f.id);
+    assert.equal(f.label, f.labelMs + ' / ' + f.labelEn);
+  }
+});

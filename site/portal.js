@@ -369,7 +369,8 @@
     var a = form.answers[f.id] || { status: '' };
     var wrap = el('div', { class: 'field' });
     var inputId = 'q_' + f.id;
-    wrap.appendChild(el('label', { for: inputId }, [f.id + '. ' + f.label + ' ', f.unit && !f.units ? el('span', { class: 'unit', text: '(' + f.unit + ')' }) : null]));
+    wrap.appendChild(el('label', { for: inputId }, [f.id + '. ' + (f.labelMs || f.label) + ' ', f.unit && !f.units ? el('span', { class: 'unit', text: '(' + f.unit + ')' }) : null,
+      f.labelEn ? el('span', { class: 'label-en', text: f.labelEn }) : null]));
 
     function setAnswer(patch) {
       var cur = form.answers[f.id] || { status: '' };
